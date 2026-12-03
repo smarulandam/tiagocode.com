@@ -2,18 +2,19 @@ uuid: 05a62bde-c30e-400b-8602-50b2aac4b372
 langcode: en
 status: true
 dependencies:
+  config:
+    - node.type.portfolio
   module:
     - language
     - node
 id: node_portolio_en
 label: 'Node: Portolio [EN]'
 type: 'canonical_entities:node'
-pattern: 'portfolio/[node:title]'
+pattern: '/portfolio/[node:title]'
 selection_criteria:
   12d84d86-3f6f-4494-8955-55c8127b9d1c:
     id: 'entity_bundle:node'
     negate: false
-    uuid: 12d84d86-3f6f-4494-8955-55c8127b9d1c
     context_mapping:
       node: node
     bundles:
@@ -21,7 +22,6 @@ selection_criteria:
   e99ae457-4021-4dd9-af4a-5b15c6f383c5:
     id: language
     negate: false
-    uuid: e99ae457-4021-4dd9-af4a-5b15c6f383c5
     context_mapping:
       language: 'node:langcode:language'
     langcodes:

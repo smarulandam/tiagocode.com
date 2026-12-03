@@ -9,7 +9,6 @@ module:
   automated_cron: 0
   backoffice_integrations: 0
   backup_migrate: 0
-  ban: 0
   basic_auth: 0
   big_pipe: 0
   block: 0
@@ -79,7 +78,6 @@ module:
   paragraphs_features: 0
   path: 0
   path_alias: 0
-  perimeter: 0
   pgsql: 0
   recaptcha: 0
   recaptcha_v3: 0
@@ -97,6 +95,8 @@ module:
   schemata: 0
   schemata_json_schema: 0
   search: 0
+  search_help: 0
+  search_node: 0
   security_review: 0
   serialization: 0
   shortcut: 0

@@ -2,6 +2,8 @@ uuid: 53ed75fa-bb99-42a9-967a-1d4467a85c34
 langcode: en
 status: true
 dependencies:
+  config:
+    - taxonomy.vocabulary.tags
   module:
     - language
     - taxonomy
@@ -13,7 +15,6 @@ selection_criteria:
   c2929cfb-5956-4738-b825-0348738b8678:
     id: 'entity_bundle:taxonomy_term'
     negate: false
-    uuid: c2929cfb-5956-4738-b825-0348738b8678
     context_mapping:
       taxonomy_term: taxonomy_term
     bundles:
@@ -21,7 +22,6 @@ selection_criteria:
   fa20bc39-d711-4256-a448-a5fc3817d5c2:
     id: language
     negate: false
-    uuid: fa20bc39-d711-4256-a448-a5fc3817d5c2
     context_mapping:
       language: 'taxonomy_term:langcode:language'
     langcodes:

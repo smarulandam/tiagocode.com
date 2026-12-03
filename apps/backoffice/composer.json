@@ -25,9 +25,9 @@
         "drupal/ban": "^1.0",
         "drupal/ckeditor_id_attributes": "^1.0",
         "drupal/config_ignore": "^3.3",
-        "drupal/core-composer-scaffold": "11.3.5",
-        "drupal/core-project-message": "11.3.5",
-        "drupal/core-recommended": "11.3.5",
+        "drupal/core-composer-scaffold": "11.4.14",
+        "drupal/core-project-message": "11.4.14",
+        "drupal/core-recommended": "11.4.14",
         "drupal/cors_ui": "^1.2",
         "drupal/crowdsec": "^1.2",
         "drupal/decoupled_preview_iframe": "^1.0",
@@ -78,7 +78,7 @@
         "drupal/subrequests": "^3.0",
         "drupal/tfa": "^1.9",
         "drupal/translatable_menu_link_uri": "^2.1",
-        "drush/drush": "^13.3",
+        "drush/drush": "^13.8",
         "ifsnop/mysqldump-php": "^2.12",
         "mnsami/composer-custom-directory-installer": "^2.0"
     },
@@ -96,7 +96,8 @@
             "drupal/core-project-message": true,
             "mnsami/composer-custom-directory-installer": true,
             "php-http/discovery": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "symfony/runtime": true
         },
         "sort-packages": true
     },
@@ -107,7 +108,7 @@
                 "Allow the administrator role to access frontend HTML routes": "patches/admin_ui_only-bypass-administrator-role.patch"
             },
             "drupal/decoupled_router": {
-                "Fix multilingual path translation issues for decoupled router": "https://www.drupal.org/files/issues/2026-01-26/decoupled_router-language_issues-3111456-103.patch",
+                "Fix multilingual path translation issues for decoupled router (2.0.7)": "patches/decoupled_router-language-issues-3111456-2.0.7.patch",
                 "Resolve prefixed translated aliases in decoupled router": "patches/decoupled_router-resolve-prefixed-translated-aliases.patch"
             },
             "drupal/decoupled_preview_iframe": {

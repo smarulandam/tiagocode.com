@@ -2,18 +2,19 @@ uuid: ba622b63-1753-4e67-8892-f4c81b9ca4a5
 langcode: en
 status: true
 dependencies:
+  config:
+    - node.type.article
   module:
     - language
     - node
 id: node_article_en
 label: 'Node: Article [EN]'
 type: 'canonical_entities:node'
-pattern: 'articles/[node:field_tags:entity:name]/[node:title]'
+pattern: '/articles/[node:field_tags:entity:name]/[node:title]'
 selection_criteria:
   ef28fd79-0397-438f-9c91-237be2678ce2:
     id: 'entity_bundle:node'
     negate: false
-    uuid: ef28fd79-0397-438f-9c91-237be2678ce2
     context_mapping:
       node: node
     bundles:
@@ -21,7 +22,6 @@ selection_criteria:
   12e50062-d548-4ac2-911d-1fc1c2fb317f:
     id: language
     negate: false
-    uuid: 12e50062-d548-4ac2-911d-1fc1c2fb317f
     context_mapping:
       language: 'node:langcode:language'
     langcodes:

@@ -1,0 +1,272 @@
+diff --git a/src/EventSubscriber/RedirectPathTranslatorSubscriber.php b/src/EventSubscriber/RedirectPathTranslatorSubscriber.php
+--- a/src/EventSubscriber/RedirectPathTranslatorSubscriber.php
++++ b/src/EventSubscriber/RedirectPathTranslatorSubscriber.php
+@@ -26,6 +26,26 @@
+  */
+ class RedirectPathTranslatorSubscriber extends RouterPathTranslatorSubscriber {
+ 
++  /**
++   * Constructs a RedirectPathTranslatorSubscriber object.
++   *
++   * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
++   *   The service container.
++   * @param \Psr\Log\LoggerInterface $logger
++   *   The logger channel.
++   * @param \Symfony\Component\Routing\Matcher\UrlMatcherInterface $router
++   *   The router.
++   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
++   *   The module handler.
++   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
++   *   The config factory.
++   * @param \Drupal\path_alias\AliasManagerInterface $aliasManager
++   *   The alias manager.
++   * @param \Drupal\Core\Language\LanguageManagerInterface $languageManager
++   *   The language manager.
++   * @param \Drupal\redirect\RedirectRepository $redirectRepository
++   *   The redirect repository.
++   */
+   public function __construct(
+     ContainerInterface $container,
+     #[Autowire(service: 'logger.channel.decoupled_router')] LoggerInterface $logger,
+@@ -66,16 +86,32 @@
+     $request_query = $original_parsed_url['query'];
+     $source_path = $this->cleanSubdirInPath($original_parsed_url['path'], $event->getRequest());
+ 
++    // Resolve language-prefixed aliases before looking up redirects.
++    if ($this->container->get('language_manager')->isMultilingual()) {
++      $source_path = $this->getPathFromAlias($source_path);
++    }
++    $source_path = $this->removeLanguagePrefix($source_path);
++
+     $cacheable_metadata = new CacheableMetadata();
+     $cacheable_metadata->addCacheableDependency($this->configFactory->get('redirect.settings'));
+ 
+     try {
++      $decoded_source_path = urldecode($source_path);
++      $langcode = $this->langcode ?? $this->languageManager->getCurrentLanguage()->getId();
+       $redirect = $this->redirectRepository->findMatchingRedirect(
+-        $source_path,
++        $decoded_source_path,
+         $request_query,
+-        $this->languageManager->getCurrentLanguage()->getId(),
++        $langcode,
+         $cacheable_metadata
+       );
++      if (!$redirect) {
++        $redirect = $this->redirectRepository->findMatchingRedirect(
++          $source_path,
++          $request_query,
++          $langcode,
++          $cacheable_metadata
++        );
++      }
+     }
+     catch (RedirectLoopException $e) {
+       // Redirect loops are data problems that the redirect module already
+@@ -150,4 +186,25 @@
+     $event->stopPropagation();
+   }
+ 
++  /**
++   * Removes the language prefix from a path if present.
++   *
++   * @param string $path
++   *   The path that may contain a language prefix.
++   *
++   * @return string
++   *   The path without the language prefix.
++   */
++  protected function removeLanguagePrefix($path) {
++    // Get available language prefixes.
++    $config = $this->configFactory->get('language.negotiation')->get('url');
++    if (empty($config['prefixes'])) {
++      return $path;
++    }
++
++    // Remove the leading slash for matching.
++    $path = ltrim($path, '/');
++    return preg_replace('/^(' . implode('|', array_values($config['prefixes'])) . ')\//i', '', $path);
++  }
++
+ }
+diff --git a/src/EventSubscriber/RouterPathTranslatorSubscriber.php b/src/EventSubscriber/RouterPathTranslatorSubscriber.php
+--- a/src/EventSubscriber/RouterPathTranslatorSubscriber.php
++++ b/src/EventSubscriber/RouterPathTranslatorSubscriber.php
+@@ -11,6 +11,7 @@
+ use Drupal\Core\Entity\ContentEntityType;
+ use Drupal\Core\Entity\EntityInterface;
+ use Drupal\Core\Entity\EntityMalformedException;
++use Drupal\Core\Entity\TranslatableInterface;
+ use Drupal\Core\Extension\ModuleHandlerInterface;
+ use Drupal\Core\Routing\RouteObjectInterface;
+ use Drupal\Core\StringTranslation\StringTranslationTrait;
+@@ -44,6 +45,13 @@
+   protected const LOG_ENTITY_NOT_FOUND = TRUE;
+ 
+   /**
++   * The langcode if added as a prefix to the path.
++   *
++   * @var string|null
++   */
++  protected $langcode;
++
++  /**
+    * RouterPathTranslatorSubscriber constructor.
+    *
+    * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
+@@ -78,6 +86,11 @@
+     $cacheable_metadata = new CacheableMetadata();
+     $path = $this->cleanSubdirInPath($event->getPath(), $event->getRequest());
+ 
++    // Get system path from alias if applicable.
++    if ($this->container->get('language_manager')->isMultilingual()) {
++      $path = $this->getPathFromAlias($path);
++    }
++
+     // Preserve the original query string and fragment if any.
+     $resolved_url_options = UrlHelper::parse($path);
+     unset($resolved_url_options['path']);
+@@ -117,6 +130,22 @@
+       }
+       return;
+     }
++
++    // IMPORTANT: Resolve entity translation BEFORE access check.
++    // This ensures we check access on the requested translation rather than
++    // the default language. This fixes the issue where unpublishing the default
++    // translation incorrectly hides published translations.
++    if (!empty($this->langcode) && $entity instanceof TranslatableInterface) {
++      if ($entity->hasTranslation($this->langcode)) {
++        $entity = $entity->getTranslation($this->langcode);
++      }
++      // Add language option to resolved URL options for proper URL generation.
++      $language = $this->container->get('language_manager')->getLanguage($this->langcode);
++      if ($language) {
++        $resolved_url_options['language'] = $language;
++      }
++    }
++
+     $response->addCacheableDependency($entity);
+     if ($entity->getEntityType() instanceof ContentEntityType) {
+       $can_view = $entity->access('view', NULL, TRUE);
+@@ -176,6 +205,12 @@
+         'uuid' => $entity->uuid(),
+       ],
+     ];
++
++    // Only add langcode if available.
++    if ($entity instanceof TranslatableInterface) {
++      $output['langcode'] = $entity->language()->getId();
++    }
++
+     if ($label_accessible->isAllowed()) {
+       $output['label'] = $entity->label();
+     }
+@@ -191,23 +226,37 @@
+       $rt_repo = $this->container->get('jsonapi.resource_type.repository');
+       $rt = $rt_repo->get($entity_type_id, $entity->bundle());
+       $type_name = $rt->getTypeName();
+-      $jsonapi_base_path = $this->container->getParameter('jsonapi.base_path');
+-      $entry_point_url = Url::fromRoute('jsonapi.resource_list', [], ['absolute' => TRUE])->toString(TRUE);
++      $jsonapi_base_path = Url::fromRoute(
++        'jsonapi.resource_list',
++        [],
++        ['language' => $entity->language()]
++      )->toString(TRUE);
++      $entry_point_url = Url::fromRoute(
++        'jsonapi.resource_list',
++        [],
++        [
++          'absolute' => TRUE,
++          'language' => $entity->language(),
++        ]
++      )->toString(TRUE);
+       $route_name = sprintf('jsonapi.%s.individual', $type_name);
+       $individual = Url::fromRoute(
+         $route_name,
+         [
+           static::getEntityRouteParameterName($route_name, $entity_type_id) => $entity->uuid(),
+         ],
+-        ['absolute' => TRUE]
++        [
++          'absolute' => TRUE,
++          'language' => $entity->language(),
++        ]
+       )->toString(TRUE);
+       $response->addCacheableDependency($entry_point_url);
+       $response->addCacheableDependency($individual);
+       $output['jsonapi'] = [
+         'individual' => $individual->getGeneratedUrl(),
+         'resourceName' => $type_name,
+-        'pathPrefix' => trim($jsonapi_base_path, '/'),
+-        'basePath' => $jsonapi_base_path,
++        'pathPrefix' => trim($jsonapi_base_path->getGeneratedUrl(), '/'),
++        'basePath' => $jsonapi_base_path->getGeneratedUrl(),
+         'entryPoint' => $entry_point_url->getGeneratedUrl(),
+       ];
+       $output['meta'] = [
+@@ -390,16 +439,62 @@
+       @trigger_error('The $cacheable_metadata not being an instance of \Drupal\Core\Cache\CacheableMetadata is deprecated in decoupled_router:2.0.6 and is removed in decoupled_router:3.0.0. Pass in a \Drupal\Core\Cache\CacheableMetadata object instead. See https://www.drupal.org/node/3543536', E_USER_DEPRECATED);
+     }
+     $home_path = $this->configFactory->get('system.site')->get('page.front');
++
++    // Prepare language option if langcode is set.
++    $language_option = [];
++    if (!empty($this->langcode)) {
++      $language = $this->container->get('language_manager')->getLanguage($this->langcode);
++      if ($language) {
++        $language_option = ['language' => $language];
++      }
++    }
++
+     if ($resolved_url instanceof Url) {
+-      $home_url = Url::fromUserInput($home_path)->setAbsolute((bool) $resolved_url->getOption('absolute'))->toString();
++      $home_url = Url::fromUserInput($home_path, $language_option)->setAbsolute((bool) $resolved_url->getOption('absolute'))->toString();
+       $resolved_url = $resolved_url->toString();
+     }
+     else {
+       @trigger_error('The $resolved_url not being an instance of \Drupal\Core\Url is deprecated in decoupled_router:2.0.6 and is removed in decoupled_router:3.0.0. Pass in a Url object instead. See https://www.drupal.org/node/3543536', E_USER_DEPRECATED);
+-      $home_url = Url::fromUserInput($home_path, ['absolute' => $this->decoupledRouterConfig->get('absolute_resolved_urls')])->toString(TRUE)->getGeneratedUrl();
++      $home_url = Url::fromUserInput($home_path, ['absolute' => $this->decoupledRouterConfig->get('absolute_resolved_urls')] + $language_option)->toString(TRUE)->getGeneratedUrl();
+     }
+ 
+     return $resolved_url === $home_url;
+   }
+ 
++  /**
++   * Converts a path alias to its system path with language prefix handling.
++   *
++   * This method handles URL-encoded paths (e.g., Arabic characters) and
++   * resolves aliases when the language prefix doesn't match the negotiated
++   * language.
++   *
++   * @param string $path
++   *   The input path string, possibly containing a language prefix.
++   *
++   * @return string
++   *   The resolved system path without language prefix (for router matching).
++   */
++  protected function getPathFromAlias(string $path): string {
++    // Decode the path to handle encoded characters (e.g., Arabic).
++    $decoded_path = urldecode($path);
++
++    $config = $this->configFactory->get('language.negotiation')->get('url');
++    $language_negotiation_url = $this->container->get('language_negotiator')
++      ->getNegotiationMethodInstance('language-url');
++    $router_request = Request::create($decoded_path);
++    $langcode = $language_negotiation_url->getLangcode($router_request);
++    $prefix = $config['prefixes'][$langcode] ?? NULL;
++    if ($prefix && ($decoded_path == "/$prefix" || str_starts_with($decoded_path, "/$prefix/"))) {
++      $this->langcode = $langcode;
++      $path_without_prefix = $language_negotiation_url->processInbound($decoded_path, $router_request);
++      $system_path = $this->aliasManager->getPathByAlias($path_without_prefix, $langcode);
++      // Return the system path WITHOUT the language prefix.
++      // The router expects paths without language prefix - language is handled
++      // via $this->langcode property.
++      return $system_path;
++    }
++
++    return $decoded_path;
++  }
++
+ }
