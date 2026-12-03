@@ -41,3 +41,24 @@ resource "aws_s3_bucket_cors_configuration" "default_cors_configuration" {
     max_age_seconds = 300
   }
 }
+
+resource "aws_s3_bucket_policy" "public_files_read_access" {
+  bucket = aws_s3_bucket.s3_bucket.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "AllowPublicReadForPublicFilesOnly"
+      Effect    = "Allow"
+      Principal = "*"
+      Action    = "s3:GetObject"
+      Resource = [
+        "${aws_s3_bucket.s3_bucket.arn}/20??-??/*",
+        "${aws_s3_bucket.s3_bucket.arn}/inline-images/*",
+        "${aws_s3_bucket.s3_bucket.arn}/s3fs-public/*",
+        "${aws_s3_bucket.s3_bucket.arn}/styles/*/public/*",
+        "${aws_s3_bucket.s3_bucket.arn}/styles/*/s3/*",
+      ]
+    }]
+  })
+}
