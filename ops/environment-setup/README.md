@@ -22,8 +22,7 @@ This repository provides everything necessary to effortlessly establish a fully 
     POSTGRES_PASSWORD=database_password
 
     TRAEFIK_ACME_EMAIL=cloudflare_email
-    TRAEFIK_CF_EMAIL=cloudflare_email
-    TRAEFIK_CF_API_KEY=cloudflare_api_token
+    TRAEFIK_CF_API_TOKEN=cloudflare_api_token
     TRAEFIK_USER_PASSWORD=traefik_user:traefik_password_scaped
 
     PGADMIN_EMAIL=pgadmin_email

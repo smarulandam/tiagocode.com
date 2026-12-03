@@ -28,8 +28,7 @@ services:
       args:
         - TRAEFIK_VERSION=${TRAEFIK_VERSION}
     environment:
-      - CF_API_EMAIL=${TRAEFIK_CF_EMAIL}
-      - CF_API_KEY=${TRAEFIK_CF_API_KEY}
+      - CF_DNS_API_TOKEN=${TRAEFIK_CF_API_TOKEN}
     command:
       # log/
       - "--log.level=debug"
