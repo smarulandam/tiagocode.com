@@ -22,9 +22,10 @@ terraform {
   }
 
   backend "s3" {
-    bucket = "tiagocode--eun1-az1--x-s3"
-    key    = "terraform/backend"
-    region = "eu-north-1"
+    bucket       = "tiagocode-terraform-state"
+    key          = "terraform/backend"
+    region       = "eu-north-1"
+    use_lockfile = true
   }
 }
 

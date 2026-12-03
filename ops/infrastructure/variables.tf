@@ -48,7 +48,7 @@ variable "aws_rds_instance_engine" {
 
 variable "aws_rds_instance_engine_version" {
   type        = string
-  default     = "17.5"
+  default     = "17.12"
   description = "The version of the database engine for the RDS instance."
 }
 
