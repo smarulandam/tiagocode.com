@@ -41,7 +41,7 @@ jobs:
       - name: Upload bundle and create CodeDeploy deployment
         id: deploy
         run: |
-          s3_bucket="${{ vars.TIAGOCODE_PROJECT_NAME }}-bucket"
+          s3_bucket="${{ vars.TIAGOCODE_PROJECT_NAME }}-files-bucket"
           s3_key="env-${{ vars.TIAGOCODE_PROJECT_NAME }}.com/${{ steps.bundle.outputs.bundle_name }}"
 
           aws s3 cp "/tmp/${{ steps.bundle.outputs.bundle_name }}" "s3://${s3_bucket}/${s3_key}"
