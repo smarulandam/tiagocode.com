@@ -886,6 +886,8 @@ $databases['default']['default'] = [
 $settings['trusted_host_patterns'] = [
     "^$domain\.com$",
     "^.+\.$domain\.com$",
+    "^$domain\.dev$",
+    "^.+\.$domain\.dev$",
     "^" . getenv('DRUPAL_SERVER_HOST') ."$",
 ];
 
