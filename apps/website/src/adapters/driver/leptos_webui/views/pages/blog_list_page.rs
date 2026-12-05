@@ -9,41 +9,41 @@ use crate::adapters::driver::leptos_webui::views::components::common::{
 
 #[component]
 pub fn BlogListPage() -> impl IntoView {
-    let language = use_params_map()
-        .get_untracked()
-        .get("lang")
-        .unwrap_or("en".into());
-    let slug = use_params_map()
-        .get_untracked()
-        .get("page")
-        .unwrap_or("articles".into());
+    let route_params = use_params_map();
 
     let page_data = Resource::new(
-        move || (language.clone(), slug.clone()),
-        |(language, slug)| articles_list_controller(language, format!("/{slug}")),
+        move || {
+            let route_params = route_params.get();
+            (
+                route_params.get("lang").unwrap_or("en".into()),
+                route_params.get("page").unwrap_or("articles".into()),
+                route_params.get("category"),
+            )
+        },
+        |(language, slug, category)| {
+            articles_list_controller(language, format!("/{slug}"), category)
+        },
     );
 
     view! {
-        <Suspense fallback=move || { view! { <div class="bg-smoke"></div> } }>
+        <Suspense fallback=move || {
+            view! { <div class="bg-smoke"></div> }
+        }>
             {move || {
                 page_data
-                .get()
-                .map(|data| {
-                    if let Err(_) = data {
-                        return view! { <UnexpectedError /> }.into_any();
-                    }
-
-                    let (page, categories, articles) = data.unwrap();
-
-                    view! {
-                        <SeoMetaTags metatags=page.metatags().clone() />
-                        <div class="flex flex-col justify-center gap-6 lg:flex-row lg:gap-8 xl:gap-12">
-                            <div class="mb-12 flex w-full flex-col gap-6">
-                                <ArticleListSection articles=articles categories=categories />
+                    .get()
+                    .map(|data| {
+                        if data.is_err() {
+                            return view! { <UnexpectedError /> }.into_any();
+                        }
+                        let (page, categories, articles) = data.unwrap();
+                        view! {
+                            <SeoMetaTags metatags=page.metatags().clone() />
+                            <div class="articles-page">
+                                <ArticleListSection page=page.clone() articles=articles categories=categories />
                             </div>
-                        </div>
-                    }.into_any()
-                })
+                        }.into_any()
+                    })
             }}
         </Suspense>
     }

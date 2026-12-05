@@ -1,4 +1,3 @@
-use leptos::attr::language;
 use leptos::prelude::ServerFnError;
 use leptos::prelude::*;
 
@@ -9,6 +8,7 @@ use crate::application::domain::page::Page;
 pub async fn articles_list_controller(
     language: String,
     slug: String,
+    category: Option<String>,
 ) -> Result<(Page, Vec<Category>, Vec<Article>), ServerFnError> {
     use actix_web::web::Data;
     use leptos::logging::error;
@@ -41,7 +41,6 @@ pub async fn articles_list_controller(
         Box::new(page_repository),
     );
 
-    let category = slug.clone().split("/").nth(3).map(|s| s.to_owned());
     let result = use_case
         .execute(language.as_str(), slug.as_str(), category)
         .await

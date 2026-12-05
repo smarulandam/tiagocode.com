@@ -2,56 +2,52 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 
 use crate::application::domain::article::Article;
+use crate::t;
 
 #[component]
 pub fn ArticleHeader(article: Article) -> impl IntoView {
     let category_href = article.category().slug().to_string();
     let category_title = article.category().title().to_string();
-    let category_emoji = article.category().emoji().to_string();
-
     view! {
-        <div class="mx-auto w-full max-w-[760px]">
-            <h1 class="font-poppins text-[2.35rem] font-semibold leading-[1.04] text-deepsea md:text-[3.1rem]">
+        <header class="flex flex-col gap-4 rounded-lg border border-terminal-border bg-terminal-surface p-4 md:p-6">
+            <div class="flex flex-col gap-2 border-b border-terminal-border pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <A
+                    href=category_href
+                    attr:class="font-jetbrains text-xs font-semibold text-terminal-amber transition-colors hover:text-terminal-green"
+                >
+                    <span>"["</span>{category_title}<span>"]"</span>
+                </A>
+                <time class="font-jetbrains text-xs tabular-nums text-terminal-cyan">
+                    {t!("article_detail:published")}
+                    {article.created_at().to_string_with_format("%b %d, %Y")}
+                </time>
+            </div>
+
+            <h1 class="font-instrument text-3xl leading-tight font-bold tracking-tight text-terminal-text text-balance md:text-4xl">
                 {article.title().to_string()}
             </h1>
 
-            <p class="mt-5 max-w-[65ch] font-opensans text-base leading-8 text-zeus/78 md:text-[1.08rem]">
+            <p class="font-instrument text-base leading-relaxed text-terminal-muted text-pretty">
                 {article.summary().to_string()}
             </p>
 
-            <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-4">
+            <div class="flex flex-col gap-3 border-t border-terminal-border pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <div class="flex items-center gap-3">
                     <img
                         src="/assets/images/author.jpg"
-                        alt="Santiago Marulanda"
-                        class="h-14 w-14 rounded-full object-cover ring-2 ring-teal/10"
+                        alt=t!("article_detail:author_avatar_alt")
+                        class="h-10 w-10 shrink-0 rounded-full border border-terminal-border object-cover"
                     />
                     <div>
-                        <p class="font-poppins text-lg font-semibold leading-none text-deepsea">
+                        <p class="font-instrument text-sm leading-5 font-semibold text-terminal-text">
                             "Santiago Marulanda"
                         </p>
-                        <p class="mt-1 text-sm font-medium text-zeus/56">
-                            "Author · Tiagocode"
+                        <p class="font-jetbrains text-xs text-terminal-muted">
+                            {t!("article_detail:author_role")}
                         </p>
                     </div>
                 </div>
-
-                <div class="flex flex-col items-start gap-2 sm:items-end">
-                    <A
-                        href=category_href
-                        attr:class="inline-flex items-center rounded-full border border-teal/15 bg-teal/8 px-3.5 py-1.5 text-base font-medium leading-none text-teal transition duration-[120ms] ease-out hover:border-teal/25 hover:bg-teal/12"
-                    >
-                        {category_title}
-                        <span class="ml-2">{category_emoji}</span>
-                    </A>
-                    <time class="text-base font-medium leading-6 text-teal/82 sm:text-right">
-                        "Published on · "
-                        <span>{article.created_at().to_string_with_format("%b %d, %Y")}</span>
-                    </time>
-                </div>
             </div>
-
-            <div class="mt-8 border-b border-black/8"></div>
-        </div>
+        </header>
     }
 }

@@ -7,6 +7,7 @@ use crate::adapters::driver::leptos_webui::views::layouts::SiteLayout;
 use crate::adapters::driver::leptos_webui::views::pages::{
     BlogDetailPage, BlogListPage, NotFoundPage, PortfolioPage,
 };
+use crate::t;
 
 #[component]
 pub fn App() -> impl IntoView {
@@ -15,7 +16,7 @@ pub fn App() -> impl IntoView {
 
     view! {
         <Router>
-            <Routes fallback=move || "Not found.">
+            <Routes fallback=move || t!("home:not_found_fallback")>
                 <ParentRoute path=path!("") view=SiteLayout>
                     <Route path=path!("/portfolio/santiago-marulanda") view=|| view! { <Redirect path="/" /> } />
                     <Route path=path!("es/portafolio/santiago-marulanda") view=|| view! { <Redirect path="/es" /> } />

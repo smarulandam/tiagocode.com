@@ -1,6 +1,7 @@
 use leptos::{ev, prelude::*};
 
 use crate::application::domain::common::Image;
+use crate::t;
 
 #[derive(Clone, Debug)]
 pub struct LightboxState {
@@ -31,8 +32,6 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
     let (active_index, set_active_index) = signal(state.active_index);
 
     let previous_image = {
-        let set_active_index = set_active_index;
-
         move |_| {
             if total_images > 1 {
                 set_active_index.update(|index| {
@@ -47,8 +46,6 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
     };
 
     let next_image = {
-        let set_active_index = set_active_index;
-
         move |_| {
             if total_images > 1 {
                 set_active_index.update(|index| {
@@ -59,9 +56,6 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
     };
 
     let key_listener = {
-        let set_active_index = set_active_index;
-        let on_close = on_close;
-
         window_event_listener(ev::keydown, move |event| match event.key().as_str() {
             "Escape" => on_close.run(()),
             "ArrowLeft" if total_images > 1 => {
@@ -91,7 +85,7 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
             class="fixed inset-0 z-50 bg-black/80 px-4 py-6 backdrop-blur-sm md:px-8 md:py-8"
             role="dialog"
             aria-modal="true"
-            aria-label="Image preview"
+            aria-label=t!("article_detail:image_preview")
             on:click=move |_| on_close.run(())
         >
             <div
@@ -102,9 +96,9 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
                     <p class="font-mono text-xs uppercase tracking-[0.18em] md:text-sm">
                         {move || {
                             if total_images > 1 {
-                                format!("Image {} of {}", active_index.get() + 1, total_images)
+                                t!("article_detail:image_count", current = active_index.get() + 1, total = total_images).to_string()
                             } else {
-                                "Image preview".to_string()
+                                t!("article_detail:image_preview").to_string()
                             }
                         }}
                     </p>
@@ -113,7 +107,7 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
                         class="cursor-pointer rounded-full border border-white/18 px-4 py-2 text-sm font-medium text-white transition duration-[120ms] ease-out hover:border-white/34 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                         on:click=move |_| on_close.run(())
                     >
-                        "Close"
+                        {t!("article_detail:close")}
                     </button>
                 </div>
 
@@ -124,14 +118,14 @@ pub fn MediaLightbox(state: LightboxState, #[prop(into)] on_close: Callback<()>)
                             class="absolute left-4 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full border border-white/14 bg-black/35 px-4 py-2 text-sm font-medium text-white transition duration-[120ms] ease-out hover:border-white/28 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1720]"
                             on:click=previous_image
                         >
-                            "Prev"
+                            {t!("article_detail:previous_slide")}
                         </button>
                         <button
                             type="button"
                             class="absolute right-4 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full border border-white/14 bg-black/35 px-4 py-2 text-sm font-medium text-white transition duration-[120ms] ease-out hover:border-white/28 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1720]"
                             on:click=next_image
                         >
-                            "Next"
+                            {t!("article_detail:next_slide")}
                         </button>
                     </Show>
 

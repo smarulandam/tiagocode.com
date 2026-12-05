@@ -2,9 +2,11 @@ use leptos::either::Either;
 use leptos::prelude::*;
 
 use crate::application::domain::article::ContentTableItem;
+use crate::t;
 
 #[component]
-pub fn ArticleContentTable(items: Vec<ContentTableItem>) -> impl IntoView {
+pub fn ArticleContentTable(items: Vec<ContentTableItem>, articles_path: String) -> impl IntoView {
+    let first_level = items.iter().map(|item| item.level).min().unwrap_or(1);
     let desktop_table_of_contents_items = items.clone();
     let mobile_table_of_contents_items = items.clone();
     let total_table_of_contents_items = items.len();
@@ -16,23 +18,35 @@ pub fn ArticleContentTable(items: Vec<ContentTableItem>) -> impl IntoView {
     } else {
         Either::Right(view! {
             <>
-                <aside class="hidden lg:sticky mt-7 md:mt-8 lg:top-[108px] lg:block lg:w-[280px] lg:self-start xl:w-[300px]">
-                    <div class="article-table-of-contents-panel">
-                        <p class="article-table-of-contents-label">"On this page"</p>
-                        <nav aria-label="Article table of contents" class="article-table-of-contents-list">
+                <aside class="hidden min-w-0 lg:block">
+                    <div class="flex flex-col gap-3 rounded-lg border border-terminal-border bg-terminal-surface p-5">
+                        <div data-article-toc-header class="flex items-center justify-between gap-3 border-b border-terminal-border pb-2.5">
+                            <p class="font-jetbrains text-xs font-semibold text-terminal-green">
+                                <span class="text-terminal-amber">"$"</span>
+                                {t!("article_detail:toc_command")}
+                            </p>
+                            <span class="font-jetbrains text-xs font-medium uppercase tracking-wide text-terminal-muted">
+                                {t!("article_detail:toc_title")}
+                            </span>
+                        </div>
+                        <nav aria-label=t!("article_detail:toc_aria_label") class="flex flex-col gap-1.5 font-instrument text-xs leading-normal">
                             {desktop_table_of_contents_items
                                 .into_iter()
                                 .enumerate()
                                 .map(|(index, item)| {
-                                    let level = item.level;
+                                    let level = display_level(item.level, first_level);
                                     let item_index = index.to_string();
                                     let title = item.title;
                                     let is_disabled = item.id.is_none();
-                                    let class = if is_disabled {
-                                        format!("article-table-of-contents-item article-table-of-contents-item-level-{level} is-disabled")
-                                    } else {
-                                        format!("article-table-of-contents-item article-table-of-contents-item-level-{level}")
+                                    let level_class = match level {
+                                        1 => "px-2",
+                                        2 => "pl-5 pr-2",
+                                        _ => "pl-8 pr-2",
                                     };
+                                    let class = format!(
+                                        "article-table-of-contents-item flex items-start rounded py-1 {level_class} transition-colors hover:bg-terminal-elevated hover:text-terminal-text{}",
+                                        if is_disabled { " is-disabled" } else { "" }
+                                    );
 
                                     match item.id {
                                         Some(id) => {
@@ -40,77 +54,94 @@ pub fn ArticleContentTable(items: Vec<ContentTableItem>) -> impl IntoView {
 
                                             Either::Left(view! {
                                                 <a href=href class=class data-article-table-of-contents-index=item_index>
-                                                    <span>{title}</span>
+                                                    <span aria-hidden="true" class="mr-1 shrink-0 text-terminal-amber" class:hidden=level == 1>"↳"</span>
+                                                    <span class="article-table-of-contents-label min-w-0 flex-1">{title}</span>
                                                 </a>
                                             })
                                         }
                                         None => Either::Right(view! {
                                             <span class=class data-article-table-of-contents-index=item_index aria-disabled="true">
-                                                <span>{title}</span>
+                                                <span aria-hidden="true" class="mr-1 shrink-0 text-terminal-amber" class:hidden=level == 1>"↳"</span>
+                                                <span class="article-table-of-contents-label min-w-0 flex-1">{title}</span>
                                             </span>
                                         }),
                                     }
                                 })
                                 .collect_view()}
                         </nav>
+                        <div class="flex items-center justify-between border-t border-terminal-border pt-2.5 font-jetbrains text-xs">
+                            <a href=articles_path.clone() class="text-terminal-cyan transition-colors hover:text-terminal-green">
+                                {t!("article_detail:all_articles_link")}
+                            </a>
+                            <a href="#top" class="text-terminal-muted transition-colors hover:text-terminal-green">
+                                {t!("article_detail:top_link")}
+                            </a>
+                        </div>
                     </div>
                 </aside>
 
                 <button
                     type="button"
-                    class="article-table-of-contents-button lg:hidden"
+                    class="fixed bottom-5 right-5 z-40 inline-flex min-h-11 items-center gap-3 rounded-md border border-terminal-border bg-terminal-surface px-4 py-2.5 font-jetbrains text-sm font-semibold text-terminal-green shadow-lg transition-colors hover:bg-terminal-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan lg:hidden"
                     aria-controls="article-table-of-contents-sheet"
                     aria-expanded=move || if is_mobile_table_of_contents_open.get() { "true" } else { "false" }
                     on:click=move |_| set_is_mobile_table_of_contents_open.set(true)
                 >
-                    <span>"Sections"</span>
-                    <span class="article-table-of-contents-button-badge">{total_table_of_contents_items}</span>
+                    <span>{t!("article_detail:sections")}</span>
+                    <span class="inline-flex min-h-6 min-w-6 items-center justify-center rounded border border-terminal-border bg-terminal-bg px-1.5 font-jetbrains text-xs text-terminal-muted">{total_table_of_contents_items}</span>
                 </button>
 
                 <div
-                    class="article-table-of-contents-sheet-overlay lg:hidden"
+                    class="fixed inset-0 z-40 bg-terminal-text/40 backdrop-blur-sm lg:hidden"
                     class:hidden=move || !is_mobile_table_of_contents_open.get()
                     on:click=move |_| set_is_mobile_table_of_contents_open.set(false)
                 ></div>
                 <div
-                    class="article-table-of-contents-sheet lg:hidden"
+                    class="fixed inset-x-0 bottom-0 z-50 max-h-[78vh] overflow-y-auto rounded-t-xl border border-terminal-border bg-terminal-bg px-5 pt-5 pb-6 shadow-2xl lg:hidden"
                     class:hidden=move || !is_mobile_table_of_contents_open.get()
                     id="article-table-of-contents-sheet"
                     data-article-table-of-contents-sheet="true"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Article table of contents"
+                    aria-label=t!("article_detail:toc_aria_label")
                 >
                     <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="article-table-of-contents-label">"On this page"</p>
-                            <p class="mt-2 font-poppins text-[1.55rem] font-semibold leading-[1.08] text-deepsea">
-                                "Jump to a section"
+                            <p class="font-jetbrains text-xs font-semibold text-terminal-green">
+                                <span class="text-terminal-amber">"$"</span>
+                                {t!("article_detail:toc_command")}
+                            </p>
+                            <p class="mt-2 font-instrument text-xl leading-tight font-bold text-terminal-text">
+                                {t!("article_detail:jump_to_section")}
                             </p>
                         </div>
                         <button
                             type="button"
-                            class="rounded-full border border-black/8 bg-smoke px-3.5 py-2 text-sm font-medium text-zeus/72 transition duration-[120ms] ease-out hover:border-teal/18 hover:bg-white hover:text-deepsea focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/20 focus-visible:ring-offset-2"
+                            class="min-h-11 rounded-md border border-terminal-border bg-terminal-surface px-3 py-2 text-sm font-medium text-terminal-muted transition-colors hover:bg-terminal-elevated hover:text-terminal-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
                             on:click=move |_| set_is_mobile_table_of_contents_open.set(false)
                         >
-                            "Close"
+                            {t!("article_detail:close")}
                         </button>
                     </div>
 
-                    <nav aria-label="Article table of contents" class="article-table-of-contents-sheet-list">
+                    <nav aria-label=t!("article_detail:toc_aria_label") class="mt-4 flex max-h-[58vh] flex-col gap-1.5 overflow-y-auto pr-1 pb-2">
                         {mobile_table_of_contents_items
                             .into_iter()
                             .enumerate()
                             .map(|(index, item)| {
-                                let level = item.level;
+                                let level = display_level(item.level, first_level);
                                 let item_index = index.to_string();
                                 let title = item.title;
                                 let is_disabled = item.id.is_none();
-                                let class = if is_disabled {
-                                    format!("article-table-of-contents-item article-table-of-contents-item-level-{level} is-disabled")
-                                } else {
-                                    format!("article-table-of-contents-item article-table-of-contents-item-level-{level}")
+                                let level_class = match level {
+                                    1 => "px-2",
+                                    2 => "pl-5 pr-2",
+                                    _ => "pl-8 pr-2",
                                 };
+                                let class = format!(
+                                    "article-table-of-contents-item flex items-start rounded py-1 {level_class} text-xs leading-normal transition-colors hover:bg-terminal-elevated hover:text-terminal-text{}",
+                                    if is_disabled { " is-disabled" } else { "" }
+                                );
 
                                 match item.id {
                                     Some(id) => {
@@ -123,13 +154,15 @@ pub fn ArticleContentTable(items: Vec<ContentTableItem>) -> impl IntoView {
                                                 data-article-table-of-contents-index=item_index
                                                 on:click=move |_| set_is_mobile_table_of_contents_open.set(false)
                                             >
-                                                <span>{title}</span>
+                                                <span aria-hidden="true" class="mr-1 shrink-0 text-terminal-amber" class:hidden=level == 1>"↳"</span>
+                                                <span class="article-table-of-contents-label min-w-0 flex-1">{title}</span>
                                             </a>
                                         })
                                     }
                                     None => Either::Right(view! {
                                         <span class=class data-article-table-of-contents-index=item_index aria-disabled="true">
-                                            <span>{title}</span>
+                                            <span aria-hidden="true" class="mr-1 shrink-0 text-terminal-amber" class:hidden=level == 1>"↳"</span>
+                                            <span class="article-table-of-contents-label min-w-0 flex-1">{title}</span>
                                         </span>
                                     }),
                                 }
@@ -139,5 +172,21 @@ pub fn ArticleContentTable(items: Vec<ContentTableItem>) -> impl IntoView {
                 </div>
             </>
         })
+    }
+}
+
+fn display_level(level: u8, first_level: u8) -> u8 {
+    level.saturating_sub(first_level).saturating_add(1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::display_level;
+
+    #[test]
+    fn toc_levels_are_relative_to_the_first_heading() {
+        assert_eq!(display_level(2, 2), 1);
+        assert_eq!(display_level(3, 2), 2);
+        assert_eq!(display_level(2, 1), 2);
     }
 }
