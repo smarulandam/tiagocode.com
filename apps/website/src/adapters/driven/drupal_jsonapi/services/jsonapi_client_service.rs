@@ -45,16 +45,19 @@ impl JsonApiClientService {
 
 fn translated_route_endpoint(language: &str, path: &str) -> String {
     let is_spanish = language == "es";
-
-    let path = if matches!(path, "/en" | "/es") {
-        path
-    } else if is_spanish {
-        path.strip_prefix("/es").unwrap_or(path)
+    let path = if path.starts_with('/') {
+        path.to_string()
     } else {
-        path.strip_prefix("/en").unwrap_or(path)
+        format!("/{path}")
     };
 
-    let path = if path.is_empty() { "/" } else { path };
+    let path = if matches!(path.as_str(), "/en" | "/es") {
+        path
+    } else if is_spanish {
+        path.strip_prefix("/es").unwrap_or(&path).to_string()
+    } else {
+        path.strip_prefix("/en").unwrap_or(&path).to_string()
+    };
 
     let path = if is_spanish {
         format!("/es/router/translate-path?path={path}")
@@ -62,11 +65,7 @@ fn translated_route_endpoint(language: &str, path: &str) -> String {
         format!("/router/translate-path?path={path}")
     };
 
-    if path.starts_with('/') {
-        path.to_string()
-    } else {
-        format!("/{path}")
-    }
+    path
 }
 
 #[cfg(test)]

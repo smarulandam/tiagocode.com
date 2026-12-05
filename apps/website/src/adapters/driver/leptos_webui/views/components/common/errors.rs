@@ -1,6 +1,8 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
+use crate::t;
+
 #[component]
 pub fn UnexpectedError() -> impl IntoView {
     view! {
@@ -13,14 +15,14 @@ pub fn UnexpectedError() -> impl IntoView {
                     <path d="M 72.181 65.49 c -0.445 0 -0.893 -0.147 -1.265 -0.451 c -7.296 -5.961 -16.5 -9.244 -25.916 -9.244 c -9.417 0 -18.62 3.283 -25.916 9.244 c -0.854 0.7 -2.115 0.572 -2.814 -0.283 c -0.699 -0.855 -0.572 -2.115 0.283 -2.814 C 24.561 55.398 34.664 51.795 45 51.795 c 10.336 0 20.438 3.604 28.447 10.146 c 0.855 0.699 0.982 1.959 0.283 2.814 C 73.335 65.239 72.76 65.49 72.181 65.49 z" fill="gray"/>
                 </g>
             </svg>
-            <h2 class="text-2xl font-bold tracking-wide mt-4">"Oops! Something went wrong"</h2>
-            <p class="mt-2 text-gray-600">"An unexpected error occurred. Please try again later or go back to the homepage."</p>
+            <h2 class="text-2xl font-bold tracking-wide mt-4">{t!("home:error_title")}</h2>
+            <p class="mt-2 text-gray-600">{t!("home:error_description")}</p>
             <div class="flex gap-3 mt-4">
                 <A
                     href="/"
                     attr:class="px-5 py-2 bg-gray-300 text-gray-800 font-medium rounded-full shadow-md hover:bg-gray-400 transition duration-200"
                 >
-                    "Go Home"
+                    {t!("home:home_link")}
                 </A>
             </div>
         </div>
@@ -39,14 +41,14 @@ pub fn NotFoundError() -> impl IntoView {
                     <path d="M 72.181 65.49 c -0.445 0 -0.893 -0.147 -1.265 -0.451 c -7.296 -5.961 -16.5 -9.244 -25.916 -9.244 c -9.417 0 -18.62 3.283 -25.916 9.244 c -0.854 0.7 -2.115 0.572 -2.814 -0.283 c -0.699 -0.855 -0.572 -2.115 0.283 -2.814 C 24.561 55.398 34.664 51.795 45 51.795 c 10.336 0 20.438 3.604 28.447 10.146 c 0.855 0.699 0.982 1.959 0.283 2.814 C 73.335 65.239 72.76 65.49 72.181 65.49 z" fill="gray"/>
                 </g>
             </svg>
-            <h2 class="text-2xl font-bold tracking-wide mt-4">"Oops! Page Not Found"</h2>
-            <p class="mt-2 text-gray-600">"The page you're looking for doesn't exist or has been moved."</p>
+            <h2 class="text-2xl font-bold tracking-wide mt-4">{t!("home:not_found_title")}</h2>
+            <p class="mt-2 text-gray-600">{t!("home:not_found_description")}</p>
             <div class="flex gap-3 mt-4">
                 <A
                     href="/"
                     attr:class="mt-4 px-5 py-2 bg-gray-800 text-white font-medium rounded-full shadow-md hover:bg-gray-700 transition duration-200"
                 >
-                    "Go Home"
+                    {t!("home:home_link")}
                 </A>
             </div>
         </div>

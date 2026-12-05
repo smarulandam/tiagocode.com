@@ -26,24 +26,24 @@ pub fn BlogListPage() -> impl IntoView {
     );
 
     view! {
-        <Suspense fallback=move || { view! { <div class="bg-smoke"></div> } }>
+        <Suspense fallback=move || {
+            view! { <div class="bg-smoke"></div> }
+        }>
             {move || {
                 page_data
-                .get()
-                .map(|data| {
-                    if let Err(_) = data {
-                        return view! { <UnexpectedError /> }.into_any();
-                    }
-
-                    let (page, categories, articles) = data.unwrap();
-
-                    view! {
-                        <SeoMetaTags metatags=page.metatags().clone() />
-                        <div class="articles-page">
-                            <ArticleListSection articles=articles categories=categories />
-                        </div>
-                    }.into_any()
-                })
+                    .get()
+                    .map(|data| {
+                        if data.is_err() {
+                            return view! { <UnexpectedError /> }.into_any();
+                        }
+                        let (page, categories, articles) = data.unwrap();
+                        view! {
+                            <SeoMetaTags metatags=page.metatags().clone() />
+                            <div class="articles-page">
+                                <ArticleListSection page=page.clone() articles=articles categories=categories />
+                            </div>
+                        }.into_any()
+                    })
             }}
         </Suspense>
     }

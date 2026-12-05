@@ -213,7 +213,7 @@ test("redesigned pages keep body text at 16px and interface text at least 12px",
     await page.setViewportSize({ width, height: 900 });
     await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
     await expect(page.locator("#home-title + p")).toHaveCSS("font-size", "16px");
-    await expect(page.locator("nav[aria-label='Primary navigation'] a.inline-flex.min-h-8[aria-current='page']"))
+    await expect(page.locator("nav[aria-label='Site sections'] a").first())
       .toHaveCSS("font-size", "12px");
 
     await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
@@ -266,22 +266,12 @@ test("homepage background fills a tall desktop viewport", async ({ page }) => {
   expect(Math.round(footer!.y + footer!.height)).toBeGreaterThanOrEqual(2039);
 });
 
-test("only the current page is highlighted in the terminal navigation", async ({ page }) => {
-  for (const [path, activeIndex] of [["/", 0], ["/articles", 1]] as const) {
+test("terminal navigation uses the page path without an active link", async ({ page }) => {
+  for (const [path, pagePath] of [["/", "~"], ["/articles", "~/articles"]] as const) {
     await page.goto(`http://localhost:3000${path}`, { waitUntil: "networkidle" });
     await expect(page.getByRole("navigation", { name: "Site sections" }).getByRole("link", { name: /resume/i })).toHaveCount(0);
-    const links = await page.locator("[aria-label='Site sections'] a").evaluateAll((anchors) =>
-      anchors.map((anchor) => ({
-        current: anchor.getAttribute("aria-current") === "page",
-        background: getComputedStyle(anchor).backgroundColor,
-      })),
-    );
-
-    expect(links.filter((link) => link.current)).toHaveLength(1);
-    expect(links[activeIndex].current).toBe(true);
-    expect(links[activeIndex].background).not.toBe(
-      links[1 - activeIndex].background,
-    );
+    await expect(page.locator("nav[aria-label='Primary navigation'] > div > a span").last()).toHaveText(pagePath);
+    await expect(page.locator("[aria-label='Site sections'] a[aria-current='page']")).toHaveCount(0);
   }
 });
 
@@ -525,4 +515,28 @@ test("logo preserves spanish home when browsing spanish routes", async ({ page }
     page.waitForURL("http://localhost:3000/es"),
     page.locator("nav[aria-label='Primary navigation'] > div > a").click(),
   ]);
+});
+
+test("homepage terminal navigation hydrates without marker mismatches", async ({ page }) => {
+  const hydrationErrors: string[] = [];
+  const clientAssetStatuses: number[] = [];
+  page.on("response", (response) => {
+    if (/\/pkg\/website.*\.(js|wasm)$/.test(new URL(response.url()).pathname)) {
+      clientAssetStatuses.push(response.status());
+    }
+  });
+  page.on("pageerror", (error) => {
+    if (/hydration|unrecoverable/i.test(error.message)) hydrationErrors.push(error.message);
+  });
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration|unrecoverable/i.test(message.text())) {
+      hydrationErrors.push(message.text());
+    }
+  });
+
+  await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+  expect(clientAssetStatuses).toHaveLength(2);
+  expect(clientAssetStatuses.every((status) => status === 200)).toBe(true);
+  expect(hydrationErrors).toEqual([]);
 });

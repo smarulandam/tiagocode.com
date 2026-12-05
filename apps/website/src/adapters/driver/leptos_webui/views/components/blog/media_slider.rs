@@ -2,13 +2,13 @@ use leptos::prelude::*;
 
 use crate::adapters::driver::leptos_webui::views::components::common::ImageView;
 use crate::application::domain::common::Image;
+use crate::t;
 
 #[component]
 pub fn ArticleMediaSlider(
     slider_id: String,
     thumbnails: Vec<Image>,
     images: Vec<Image>,
-    language: String,
     #[prop(into)] on_open: Callback<usize>,
 ) -> impl IntoView {
     let total_slides = images.len();
@@ -16,30 +16,35 @@ pub fn ArticleMediaSlider(
         .first()
         .map(|image| image.alt().to_string())
         .filter(|alt| !alt.trim().is_empty())
-        .unwrap_or_else(|| {
-            if language == "es" {
-                "Imagen 1".to_string()
-            } else {
-                "Image 1".to_string()
-            }
-        });
+        .unwrap_or_else(|| format!("{} 1", t!("article_detail:image")));
     let initial_counter = format!("{:02} / {:02}", usize::from(total_slides > 0), total_slides);
-    let is_spanish = language == "es";
 
     view! {
         <section
             class="article-media flex min-w-0 flex-col gap-4"
             data-slider=slider_id.clone()
-            data-slider-image-fallback=if is_spanish { "Imagen" } else { "Image" }
+            data-slider-image-fallback=t!("article_detail:image")
+            data-slider-i18n-prev=t!("article_detail:previous_slide")
+            data-slider-i18n-next=t!("article_detail:next_slide")
+            data-slider-i18n-first=t!("article_detail:first_slide")
+            data-slider-i18n-last=t!("article_detail:last_slide")
+            data-slider-i18n-slide-x=t!("article_detail:go_to_slide", slide = "%s")
+            data-slider-i18n-page-x=t!("article_detail:go_to_page", page = "%s")
+            data-slider-i18n-play=t!("article_detail:start_autoplay")
+            data-slider-i18n-pause=t!("article_detail:pause_autoplay")
+            data-slider-i18n-carousel=t!("article_detail:carousel")
+            data-slider-i18n-slide=t!("article_detail:slide")
+            data-slider-i18n-select=t!("article_detail:select_slide")
+            data-slider-i18n-slide-label=t!("article_detail:slide_label", current = "%s", total = "%s")
         >
             <header data-slider-header class="flex items-end justify-between gap-4 border-b border-terminal-border pb-2">
                 <div class="flex min-w-0 flex-col gap-0.5">
                         <span class="font-jetbrains text-xs font-semibold text-terminal-green">
                             <span class="text-terminal-amber">"##"</span>
-                            {if is_spanish { " galería" } else { " gallery" }}
+                            {t!("article_detail:gallery_eyebrow")}
                     </span>
                     <h2 class="truncate font-instrument text-2xl font-bold tracking-tight text-terminal-text">
-                        {if is_spanish { "Galería del artículo" } else { "Article gallery" }}
+                        {t!("article_detail:gallery_title")}
                     </h2>
                 </div>
                 <span data-slider-counter class="shrink-0 font-jetbrains text-xs tabular-nums text-terminal-cyan">
@@ -56,8 +61,6 @@ pub fn ArticleMediaSlider(
                                     .into_iter()
                                     .enumerate()
                                     .map(|(index, image)| {
-                                        let on_open = on_open;
-
                                         view! {
                                             <li class="splide__slide opacity-60 [&.is-active]:opacity-100">
                                                 <div class="relative aspect-video bg-terminal-elevated">
@@ -66,7 +69,7 @@ pub fn ArticleMediaSlider(
                                                         class="absolute right-3 top-3 z-10 rounded-md border border-terminal-border bg-terminal-bg/95 px-3 py-1.5 font-jetbrains text-xs font-medium text-terminal-green shadow-sm transition-colors hover:border-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
                                                         on:click=move |_| on_open.run(index)
                                                     >
-                                                {if is_spanish { "Ampliar" } else { "Zoom" }}
+                                                {t!("article_detail:zoom")}
                                                     </button>
                                                     <ImageView
                                                         image=image.clone()
@@ -88,7 +91,7 @@ pub fn ArticleMediaSlider(
                         <button
                             type="button"
                             data-slider-prev
-                            aria-label=if is_spanish { "Diapositiva anterior" } else { "Previous slide" }
+                            aria-label=t!("article_detail:previous_slide")
                             class="pointer-events-auto flex size-9 items-center justify-center rounded-md border border-terminal-border bg-terminal-bg text-sm font-bold text-terminal-text shadow-sm transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
                         >
                             "‹"
@@ -96,7 +99,7 @@ pub fn ArticleMediaSlider(
                         <button
                             type="button"
                             data-slider-next
-                            aria-label=if is_spanish { "Diapositiva siguiente" } else { "Next slide" }
+                            aria-label=t!("article_detail:next_slide")
                             class="pointer-events-auto flex size-9 items-center justify-center rounded-md border border-terminal-border bg-terminal-bg text-sm font-bold text-terminal-text shadow-sm transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
                         >
                             "›"
@@ -108,18 +111,14 @@ pub fn ArticleMediaSlider(
                     <span data-slider-caption class="min-w-0 truncate font-instrument text-xs text-terminal-muted">
                         {initial_caption}
                     </span>
-                    <div data-slider-dots role="group" aria-label=if is_spanish { "Selector de diapositivas" } else { "Slide selector" } class="flex shrink-0 items-center gap-1.5">
+                    <div data-slider-dots role="group" aria-label=t!("article_detail:slide_selector") class="flex shrink-0 items-center gap-1.5">
                         {(0..total_slides)
                             .map(|index| {
                                 view! {
                                     <button
                                         type="button"
                                         data-slider-dot=index
-                                        aria-label=if is_spanish {
-                                            format!("Ir a la diapositiva {}", index + 1)
-                                        } else {
-                                            format!("Go to slide {}", index + 1)
-                                        }
+                                        aria-label=t!("article_detail:go_to_slide", slide = index + 1)
                                         class=if index == 0 {
                                             "h-2 w-6 rounded-full bg-terminal-green transition-all"
                                         } else {

@@ -2,6 +2,8 @@ use leptos::{ev, prelude::*, web_sys};
 use leptos_router::hooks::{use_location, use_params_map};
 use wasm_bindgen::JsCast;
 
+use crate::t;
+
 #[component]
 pub fn LanguageSwitcher() -> impl IntoView {
     let params = use_params_map();
@@ -74,12 +76,12 @@ pub fn LanguageSwitcher() -> impl IntoView {
                         }
                     )
                 }
-                aria-label="Change language"
+                aria-label=t!("home:change_language")
                 aria-haspopup="menu"
                 aria-expanded=move || if is_open.get() { "true" } else { "false" }
                 on:click=move |_| set_is_open.update(|value| *value = !*value)
             >
-                <span class="sr-only">Change language</span>
+                <span class="sr-only">{t!("home:change_language")}</span>
                 <span class=move || if is_terminal_site.get() { "inline" } else { "hidden" }>
                     "EN / ES"
                 </span>
@@ -120,7 +122,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                 class="absolute right-0 top-[calc(100%+0.75rem)] z-30 w-[12rem] rounded-lg border border-black/8 bg-white p-2 shadow-smoke-shadow"
                 class:hidden=move || !is_open.get()
             >
-                <div class="flex flex-col gap-1" role="menu" aria-label="Language options">
+                <div class="flex flex-col gap-1" role="menu" aria-label=t!("home:language_options")>
                     <button
                         type="button"
                         role="menuitem"
@@ -159,7 +161,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                             />
                         </svg>
                         <span class="min-w-0 flex-1">
-                            <span class="block font-medium leading-tight">English</span>
+                            <span class="block font-medium leading-tight">{t!("home:english")}</span>
                         </span>
                         <span
                             class=move || {
@@ -173,7 +175,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                                 )
                             }
                         >
-                            {move || if is_english_active { "Active" } else { "" }}
+                            {move || if is_english_active { t!("home:active").to_string() } else { String::new() }}
                         </span>
                     </button>
 
@@ -209,7 +211,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                             />
                         </svg>
                         <span class="min-w-0 flex-1">
-                            <span class="block font-medium leading-tight">Español</span>
+                            <span class="block font-medium leading-tight">{t!("home:spanish")}</span>
                         </span>
                         <span
                             class=move || {
@@ -223,7 +225,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                                 )
                             }
                         >
-                            {move || if is_spanish_active { "Active" } else { "" }}
+                            {move || if is_spanish_active { t!("home:active").to_string() } else { String::new() }}
                         </span>
                     </button>
                 </div>

@@ -63,7 +63,10 @@ impl ExternalArticleMapper for ArticleNodeMapper {
 }
 
 fn article_node_mapper(node: ArticleNode) -> Result<Article> {
-    let content = content_field_mapper(&node);
+    let summary = node.body().to_string();
+    let thumbnail = thumbnail_field_mapper(node.thumbnail());
+    let content = normalize_article_body_content(content_field_mapper(&node), &thumbnail);
+    let estimated_reading_time = estimate_reading_time(&summary, &content);
     let content_table = content_table_mapper(&content);
 
     ArticleBuilder::default()
@@ -71,10 +74,11 @@ fn article_node_mapper(node: ArticleNode) -> Result<Article> {
         .slug(slug_field_mapper(node.path())?)
         .status(node.status().clone().into())
         .title(node.title().to_string().try_into()?)
-        .summary(node.body().to_string().try_into()?)
+        .summary(summary.try_into()?)
         .created_at(node.created_at().to_string().try_into()?)
+        .estimated_reading_time(estimated_reading_time)
         .category(tag_vocabulary_mapper(node.tags().clone()))
-        .thumbnail(thumbnail_field_mapper(node.thumbnail()))
+        .thumbnail(thumbnail)
         .metatags(metatags_field_mapper(node.metatags()))
         .content(content)
         .content_table(content_table)
@@ -94,6 +98,53 @@ pub fn slug_field_mapper(field: &PathField) -> Result<Url> {
 
 fn content_field_mapper(data: &ArticleNode) -> Vec<ArticleContent> {
     data.content().iter().map(content_elements_mapper).collect()
+}
+
+fn normalize_article_body_content(
+    mut content: Vec<ArticleContent>,
+    thumbnail: &Image,
+) -> Vec<ArticleContent> {
+    if matches!(
+        content.first(),
+        Some(ArticleContent::Image(image)) if image.id().to_string() == thumbnail.id().to_string()
+    ) {
+        content.remove(0);
+    }
+
+    content
+}
+
+fn estimate_reading_time(summary: &str, content: &[ArticleContent]) -> usize {
+    let mut word_count = html_word_count(summary);
+
+    for block in content {
+        if let ArticleContent::Text(text) = block {
+            word_count += html_word_count(text.as_str());
+        }
+    }
+
+    word_count.div_ceil(200).max(1)
+}
+
+fn html_word_count(html: &str) -> usize {
+    let mut in_tag = false;
+    let plain_text = html
+        .chars()
+        .filter_map(|character| match character {
+            '<' => {
+                in_tag = true;
+                None
+            }
+            '>' => {
+                in_tag = false;
+                None
+            }
+            _ if in_tag => None,
+            _ => Some(character),
+        })
+        .collect::<String>();
+
+    plain_text.split_whitespace().count()
 }
 
 fn content_table_mapper(content: &[ArticleContent]) -> ContentTable {
@@ -423,5 +474,59 @@ mod tests {
         assert_eq!(table_of_contents_items[2].title, "Final");
         assert_eq!(table_of_contents_items[2].level, 1);
         assert_eq!(table_of_contents_items[2].id.as_deref(), Some("final"));
+    }
+
+    #[test]
+    fn estimated_reading_time_counts_summary_and_html_body_text_and_rounds_up() {
+        let summary = vec!["summary"; 199].join(" ");
+        let content = vec![text_block("<p>two more words</p>")];
+
+        assert_eq!(estimate_reading_time(&summary, &content), 2);
+    }
+
+    #[test]
+    fn estimated_reading_time_is_at_least_one_minute() {
+        assert_eq!(estimate_reading_time("<p></p>", &[]), 1);
+    }
+
+    #[test]
+    fn estimated_reading_time_does_not_round_short_articles_up_to_two_minutes() {
+        let short_article = vec!["word"; 199].join(" ");
+
+        assert_eq!(estimate_reading_time(&short_article, &[]), 1);
+    }
+
+    #[test]
+    fn body_normalization_removes_leading_thumbnail_by_id() {
+        let field = static_image_field_fixture();
+        let thumbnail = thumbnail_field_mapper(&field);
+        let body_image = image_field_mapper(&field);
+        let content = vec![ArticleContent::Image(body_image), text_block("Body")];
+
+        let normalized = normalize_article_body_content(content, &thumbnail);
+
+        assert_eq!(normalized.len(), 1);
+        assert!(matches!(normalized.first(), Some(ArticleContent::Text(_))));
+    }
+
+    #[test]
+    fn body_normalization_keeps_leading_image_when_it_is_not_the_thumbnail() {
+        let thumbnail = thumbnail_field_mapper(&static_image_field_fixture());
+        let body_image = ImageBuilder::default()
+            .id("a1b2c3d4-e5f6-4789-a012-3456789abcde".try_into().unwrap())
+            .title(thumbnail.title().clone())
+            .alt(thumbnail.alt().clone())
+            .height(thumbnail.height().clone())
+            .width(thumbnail.width().clone())
+            .url(thumbnail.url().clone())
+            .url_high_resolution(None::<Url>)
+            .build()
+            .unwrap();
+        let content = vec![ArticleContent::Image(body_image), text_block("Body")];
+
+        let normalized = normalize_article_body_content(content, &thumbnail);
+
+        assert_eq!(normalized.len(), 2);
+        assert!(matches!(normalized.first(), Some(ArticleContent::Image(_))));
     }
 }

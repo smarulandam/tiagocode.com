@@ -16,7 +16,7 @@ pub use background_animation::BackgroundAnimation;
 pub use errors::{NotFoundError, UnexpectedError};
 pub use image_view::ImageView;
 pub use logo::Logo;
-pub use navbar::{Navbar, TerminalNavbar};
+pub use navbar::TerminalNavbar;
 pub use navigation_menu::NavigationMenu;
 pub use pill::Pill;
 pub use raw_html::RawHtml;

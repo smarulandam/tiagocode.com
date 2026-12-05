@@ -1,0 +1,247 @@
+_version: 2
+"articles:articles_link":
+  en: "/articles"
+  es: "/es/articulos"
+"article_detail:published":
+  en: "Published · "
+  es: "Publicado · "
+"article_detail:author_role":
+  en: "Software Developer"
+  es: "Desarrollador de software"
+"articles:command":
+  en: " ls -la ./articles"
+  es: " ls -la ./articulos"
+"articles:description":
+  en: "Real-world coding challenges, backend lessons, Unix tooling, and hardware builds."
+  es: "Retos reales de programación, backend, herramientas Unix y proyectos de hardware."
+"articles:article_plural":
+  en: "articles"
+  es: "artículos"
+"articles:topic_plural":
+  en: "topics"
+  es: "temas"
+"articles:mobile_count":
+  en: "%{count} posts"
+  es: "%{count} publicaciones"
+"articles:filter_aria_label":
+  en: "Filter articles by category"
+  es: "Filtrar artículos por categoría"
+"articles:all_categories_link":
+  en: "All"
+  es: "Todos"
+"articles:empty_count":
+  en: "0 matching files in ./articles"
+  es: "0 artículos en ./articulos"
+"articles:empty_description":
+  en: "No articles are published under this category yet. Choose another category to continue."
+  es: "No hay artículos publicados con esta categoría. Elegí otra para continuar."
+"articles:read_article_link":
+  en: "Read article →"
+  es: "Leer artículo →"
+"articles:section_aria_label":
+  en: "Articles header and categories"
+  es: "Encabezado y categorías de artículos"
+"articles:list_aria_label":
+  en: "Articles list"
+  es: "Lista de artículos"
+"article_detail:toc_command":
+  en: " cat ./toc.md"
+  es: " cat ./contenido.md"
+"article_detail:toc_title":
+  en: "On this page"
+  es: "En esta página"
+"article_detail:all_articles_link":
+  en: "← all articles"
+  es: "← todos los artículos"
+"article_detail:back_to_articles_link":
+  en: "← cd ../articles"
+  es: "← cd ../artículos"
+"article_detail:loading":
+  en: "Loading..."
+  es: "Cargando..."
+"article_detail:toc_aria_label":
+  en: "Article table of contents"
+  es: "Tabla de contenidos del artículo"
+"article_detail:author_avatar_alt":
+  en: "Santiago Marulanda avatar"
+  es: "Avatar de Santiago Marulanda"
+"article_detail:image_preview":
+  en: "Image preview"
+  es: "Vista previa de imagen"
+"article_detail:image_count":
+  en: "Image %{current} of %{total}"
+  es: "Imagen %{current} de %{total}"
+"article_detail:first_slide":
+  en: "First slide"
+  es: "Primera diapositiva"
+"article_detail:last_slide":
+  en: "Last slide"
+  es: "Última diapositiva"
+"article_detail:carousel":
+  en: "carousel"
+  es: "carrusel"
+"article_detail:slide":
+  en: "slide"
+  es: "diapositiva"
+"article_detail:select_slide":
+  en: "Select a slide to show"
+  es: "Selecciona una diapositiva para ver"
+"article_detail:start_autoplay":
+  en: "Start autoplay"
+  es: "Iniciar reproducción automática"
+"article_detail:pause_autoplay":
+  en: "Pause autoplay"
+  es: "Pausar reproducción automática"
+"article_detail:go_to_page":
+  en: "Go to page %{page}"
+  es: "Ir a la página %{page}"
+"article_detail:slide_label":
+  en: "%{current} of %{total}"
+  es: "%{current} de %{total}"
+"article_detail:top_link":
+  en: "top ↑"
+  es: "inicio ↑"
+"article_detail:sections":
+  en: "Sections"
+  es: "Secciones"
+"article_detail:jump_to_section":
+  en: "Jump to a section"
+  es: "Ir a una sección"
+"article_detail:close":
+  en: "Close"
+  es: "Cerrar"
+"article_detail:image":
+  en: "Image"
+  es: "Imagen"
+"article_detail:gallery_eyebrow":
+  en: " gallery"
+  es: " galería"
+"article_detail:gallery_title":
+  en: "Article gallery"
+  es: "Galería del artículo"
+"article_detail:zoom":
+  en: "Zoom"
+  es: "Ampliar"
+"article_detail:previous_slide":
+  en: "Previous slide"
+  es: "Diapositiva anterior"
+"article_detail:next_slide":
+  en: "Next slide"
+  es: "Diapositiva siguiente"
+"article_detail:slide_selector":
+  en: "Slide selector"
+  es: "Selector de diapositivas"
+"article_detail:go_to_slide":
+  en: "Go to slide %{slide}"
+  es: "Ir a la diapositiva %{slide}"
+"article_detail:reading_time":
+  en: "reading_time: ~%{minutes} min"
+  es: "lectura: ~%{minutes} min"
+"home:read_article_link":
+  en: "Read →"
+  es: "Leer →"
+"home:featured_articles_total":
+  en: "total %{count} posts"
+  es: "total %{count} artículos"
+"home:view_all_articles_link":
+  en: "View all articles →"
+  es: "Ver todos los artículos →"
+"home:education_title":
+  en: "Education"
+  es: "Educación"
+"home:education_description":
+  en: "Academic background and technical certifications."
+  es: "Formación académica y certificaciones técnicas."
+"home:connect_title":
+  en: "Let’s connect"
+  es: "Conectemos"
+"home:connect_description":
+  en: "Open to backend engineering conversations, open-source ideas, and technical writing feedback."
+  es: "Abierto a conversar sobre ingeniería backend, ideas de código abierto y comentarios sobre escritura técnica."
+"home:whoami_command":
+  en: "whoami"
+  es: "quiénsoy"
+"home:articles_file":
+  en: "articles.md"
+  es: "artículos.md"
+"home:articles_dir":
+  en: "articles"
+  es: "articulos"
+"home:resume_file":
+  en: "resume.md"
+  es: "currículum.md"
+"home:education_file":
+  en: "education.md"
+  es: "educación.md"
+"home:years_of_experience":
+  en: "%{years}+ years of experience"
+  es: "%{years}+ años de experiencia"
+"home:about_link":
+  en: "About Me"
+  es: "Sobre mí"
+"home:blog_link":
+  en: "Tech Blog"
+  es: "Blog técnico"
+"home:resume_link":
+  en: "Resume"
+  es: "Currículum"
+"home:projects_link":
+  en: "Projects"
+  es: "Proyectos"
+"home:quick_links":
+  en: "quick links"
+  es: "enlaces rápidos"
+"home:skills":
+  en: "Skills"
+  es: "Habilidades"
+"home:footer_credit":
+  en: "Made with love by Santiago Marulanda · tiagocode.dev"
+  es: "Hecho con cariño por Santiago Marulanda · tiagocode.dev"
+"home:primary_navigation":
+  en: "Primary navigation"
+  es: "Navegación principal"
+"home:site_sections":
+  en: "Site sections"
+  es: "Secciones del sitio"
+"home:footer_navigation":
+  en: "Footer navigation"
+  es: "Navegación del pie de página"
+"home:change_language":
+  en: "Change language"
+  es: "Cambiar idioma"
+"home:language_options":
+  en: "Language options"
+  es: "Opciones de idioma"
+"home:active":
+  en: "Active"
+  es: "Activo"
+"home:english":
+  en: "English"
+  es: "Inglés"
+"home:spanish":
+  en: "Spanish"
+  es: "Español"
+"home:site_logo_alt":
+  en: "Tiagocode Logo"
+  es: "Logotipo de Tiagocode"
+"home:error_title":
+  en: "Oops! Something went wrong"
+  es: "¡Vaya! Se produjo un error"
+"home:error_description":
+  en: "An unexpected error occurred. Please try again later or go back to the homepage."
+  es: "Ocurrió un error inesperado. Inténtalo de nuevo más tarde o vuelve a la página de inicio."
+"home:home_link":
+  en: "Go Home"
+  es: "Ir al inicio"
+"home:not_found_title":
+  en: "Oops! Page Not Found"
+  es: "¡Vaya! Página no encontrada"
+"home:not_found_description":
+  en: "The page you're looking for doesn't exist or has been moved."
+  es: "La página que buscas no existe o se ha movido."
+"home:not_found_fallback":
+  en: "Page not found."
+  es: "Página no encontrada."
+"home:missing_section":
+  en: "Missing section"
+  es: "Sección no disponible"

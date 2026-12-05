@@ -15,6 +15,7 @@ pub struct Article {
     summary: RequiredText,
     status: ModerationStatus,
     created_at: Date,
+    estimated_reading_time: usize,
     thumbnail: Image,
     content: Vec<ArticleContent>,
     content_table: ContentTable,
@@ -105,6 +106,10 @@ pub mod tests {
         assert_eq!(a.summary(), deserialized.summary());
         assert_eq!(a.title(), deserialized.title());
         assert_eq!(a.status(), deserialized.status());
+        assert_eq!(
+            a.estimated_reading_time(),
+            deserialized.estimated_reading_time()
+        );
         assert_eq!(a.content().len(), deserialized.content().len());
         assert_eq!(a.content_table().len(), deserialized.content_table().len());
         assert_eq!(a.thumbnail().url(), deserialized.thumbnail().url());
@@ -130,6 +135,7 @@ pub mod tests {
             .summary("Lorem Ipsum is simply dummy text".try_into().unwrap())
             .status(ModerationStatus::Published)
             .created_at("2024-12-15T14:03:56+00:00".try_into().unwrap())
+            .estimated_reading_time(1)
             .category(category_fixture())
             .thumbnail(image_fixture())
             .metatags(metatags_fixture())
@@ -147,6 +153,7 @@ pub mod tests {
             .summary("Lorem Ipsum is simply dummy text".try_into().unwrap())
             .status(ModerationStatus::Unpublished)
             .created_at("2024-12-15T14:03:56+00:00".try_into().unwrap())
+            .estimated_reading_time(1)
             .category(category_fixture())
             .thumbnail(image_fixture())
             .metatags(metatags_fixture())
@@ -161,6 +168,7 @@ pub mod tests {
             .title("".try_into().unwrap())
             .summary("".try_into().unwrap())
             .created_at("".try_into().unwrap())
+            .estimated_reading_time(1)
             .status(false.into())
             .category(category_fixture())
             .thumbnail(image_fixture())

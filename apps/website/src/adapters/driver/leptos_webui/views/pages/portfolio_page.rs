@@ -21,25 +21,26 @@ pub fn PortfolioPage() -> impl IntoView {
     let social_menu = use_context::<RwSignal<Option<MenuTree>>>();
 
     view! {
-        <Suspense fallback=move || { view! { <div class="bg-smoke"></div> } }>
+        <Suspense fallback=move || {
+            view! { <div class="bg-smoke"></div> }
+        }>
             {move || {
                 page_data
-                .get()
-                .map(|data| {
-                    if let Err(_) = data {
-                        return view! { <UnexpectedError /> }.into_any();
-                    }
+                    .get()
+                    .map(|data| {
+                        if data.is_err() {
+                            return view! { <UnexpectedError /> }.into_any();
+                        }
+                        let portfolio = data.unwrap();
 
-                    let portfolio = data.unwrap();
-                    view! {
-                        <SeoMetaTags metatags=portfolio.metatags().clone() />
-                        <PortfolioSectionRenderer
-                            sections=portfolio.sections().clone()
-                            social_menu=social_menu.as_ref().and_then(|menu| menu.get())
-                            language=language.clone()
-                        />
-                    }.into_any()
-                })
+                        view! {
+                            <SeoMetaTags metatags=portfolio.metatags().clone() />
+                            <PortfolioSectionRenderer
+                                sections=portfolio.sections().clone()
+                                social_menu=social_menu.as_ref().and_then(|menu| menu.get())
+                            />
+                        }.into_any()
+                    })
             }}
         </Suspense>
     }

@@ -12,7 +12,7 @@ pub fn SeoMetaTags(metatags: PageMetaTags) -> impl IntoView {
         <Meta name="keywords" content=metatags.keywords().to_string() />
         <Meta name="robots" content=metatags.robots().to_string() />
         <Meta name="author" content="Santiago Marulanda Molina" />
-        <Meta name="copyright" content="Copyright owner" />
+        <Meta name="copyright" content="Santiago Marulanda Molina" />
 
         <Meta name="og:site_name" content=metatags.og_site_name().to_string() />
         <Meta property="og:type" content=metatags.og_type().to_string() />

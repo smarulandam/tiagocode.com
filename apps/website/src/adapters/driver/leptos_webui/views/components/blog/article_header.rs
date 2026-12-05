@@ -2,9 +2,10 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 
 use crate::application::domain::article::Article;
+use crate::t;
 
 #[component]
-pub fn ArticleHeader(article: Article, language: String) -> impl IntoView {
+pub fn ArticleHeader(article: Article) -> impl IntoView {
     let category_href = article.category().slug().to_string();
     let category_title = article.category().title().to_string();
     view! {
@@ -17,7 +18,7 @@ pub fn ArticleHeader(article: Article, language: String) -> impl IntoView {
                     <span>"["</span>{category_title}<span>"]"</span>
                 </A>
                 <time class="font-jetbrains text-xs tabular-nums text-terminal-cyan">
-                    {if language == "es" { "Publicado · " } else { "Published · " }}
+                    {t!("article_detail:published")}
                     {article.created_at().to_string_with_format("%b %d, %Y")}
                 </time>
             </div>
@@ -34,7 +35,7 @@ pub fn ArticleHeader(article: Article, language: String) -> impl IntoView {
                 <div class="flex items-center gap-3">
                     <img
                         src="/assets/images/author.jpg"
-                        alt="Santiago Marulanda avatar"
+                        alt=t!("article_detail:author_avatar_alt")
                         class="h-10 w-10 shrink-0 rounded-full border border-terminal-border object-cover"
                     />
                     <div>
@@ -42,7 +43,7 @@ pub fn ArticleHeader(article: Article, language: String) -> impl IntoView {
                             "Santiago Marulanda"
                         </p>
                         <p class="font-jetbrains text-xs text-terminal-muted">
-                            {if language == "es" { "Desarrollador de software" } else { "Software Developer" }}
+                            {t!("article_detail:author_role")}
                         </p>
                     </div>
                 </div>

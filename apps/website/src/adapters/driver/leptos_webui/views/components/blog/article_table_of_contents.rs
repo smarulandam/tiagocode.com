@@ -2,18 +2,14 @@ use leptos::either::Either;
 use leptos::prelude::*;
 
 use crate::application::domain::article::ContentTableItem;
+use crate::t;
 
 #[component]
-pub fn ArticleContentTable(
-    items: Vec<ContentTableItem>,
-    articles_path: String,
-    language: String,
-) -> impl IntoView {
+pub fn ArticleContentTable(items: Vec<ContentTableItem>, articles_path: String) -> impl IntoView {
     let first_level = items.iter().map(|item| item.level).min().unwrap_or(1);
     let desktop_table_of_contents_items = items.clone();
     let mobile_table_of_contents_items = items.clone();
     let total_table_of_contents_items = items.len();
-    let is_spanish = language == "es";
 
     let (is_mobile_table_of_contents_open, set_is_mobile_table_of_contents_open) = signal(false);
 
@@ -27,13 +23,13 @@ pub fn ArticleContentTable(
                         <div data-article-toc-header class="flex items-center justify-between gap-3 border-b border-terminal-border pb-2.5">
                             <p class="font-jetbrains text-xs font-semibold text-terminal-green">
                                 <span class="text-terminal-amber">"$"</span>
-                                {if is_spanish { " cat ./contenido.md" } else { " cat ./toc.md" }}
+                                {t!("article_detail:toc_command")}
                             </p>
                             <span class="font-jetbrains text-xs font-medium uppercase tracking-wide text-terminal-muted">
-                                {if is_spanish { "En esta página" } else { "On this page" }}
+                                {t!("article_detail:toc_title")}
                             </span>
                         </div>
-                        <nav aria-label="Article table of contents" class="flex flex-col gap-1.5 font-instrument text-xs leading-normal">
+                        <nav aria-label=t!("article_detail:toc_aria_label") class="flex flex-col gap-1.5 font-instrument text-xs leading-normal">
                             {desktop_table_of_contents_items
                                 .into_iter()
                                 .enumerate()
@@ -75,10 +71,10 @@ pub fn ArticleContentTable(
                         </nav>
                         <div class="flex items-center justify-between border-t border-terminal-border pt-2.5 font-jetbrains text-xs">
                             <a href=articles_path.clone() class="text-terminal-cyan transition-colors hover:text-terminal-green">
-                                {if is_spanish { "← todos los artículos" } else { "← all articles" }}
+                                {t!("article_detail:all_articles_link")}
                             </a>
                             <a href="#top" class="text-terminal-muted transition-colors hover:text-terminal-green">
-                                {if is_spanish { "inicio ↑" } else { "top ↑" }}
+                                {t!("article_detail:top_link")}
                             </a>
                         </div>
                     </div>
@@ -91,7 +87,7 @@ pub fn ArticleContentTable(
                     aria-expanded=move || if is_mobile_table_of_contents_open.get() { "true" } else { "false" }
                     on:click=move |_| set_is_mobile_table_of_contents_open.set(true)
                 >
-                    <span>{if is_spanish { "Secciones" } else { "Sections" }}</span>
+                    <span>{t!("article_detail:sections")}</span>
                     <span class="inline-flex min-h-6 min-w-6 items-center justify-center rounded border border-terminal-border bg-terminal-bg px-1.5 font-jetbrains text-xs text-terminal-muted">{total_table_of_contents_items}</span>
                 </button>
 
@@ -107,16 +103,16 @@ pub fn ArticleContentTable(
                     data-article-table-of-contents-sheet="true"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Article table of contents"
+                    aria-label=t!("article_detail:toc_aria_label")
                 >
                     <div class="flex items-start justify-between gap-4">
                         <div>
                             <p class="font-jetbrains text-xs font-semibold text-terminal-green">
                                 <span class="text-terminal-amber">"$"</span>
-                                {if is_spanish { " cat ./contenido.md" } else { " cat ./toc.md" }}
+                                {t!("article_detail:toc_command")}
                             </p>
                             <p class="mt-2 font-instrument text-xl leading-tight font-bold text-terminal-text">
-                                {if is_spanish { "Ir a una sección" } else { "Jump to a section" }}
+                                {t!("article_detail:jump_to_section")}
                             </p>
                         </div>
                         <button
@@ -124,11 +120,11 @@ pub fn ArticleContentTable(
                             class="min-h-11 rounded-md border border-terminal-border bg-terminal-surface px-3 py-2 text-sm font-medium text-terminal-muted transition-colors hover:bg-terminal-elevated hover:text-terminal-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
                             on:click=move |_| set_is_mobile_table_of_contents_open.set(false)
                         >
-                            {if is_spanish { "Cerrar" } else { "Close" }}
+                            {t!("article_detail:close")}
                         </button>
                     </div>
 
-                    <nav aria-label="Article table of contents" class="mt-4 flex max-h-[58vh] flex-col gap-1.5 overflow-y-auto pr-1 pb-2">
+                    <nav aria-label=t!("article_detail:toc_aria_label") class="mt-4 flex max-h-[58vh] flex-col gap-1.5 overflow-y-auto pr-1 pb-2">
                         {mobile_table_of_contents_items
                             .into_iter()
                             .enumerate()

@@ -13,11 +13,9 @@ pub fn ArticleCard(
     summary: String,
     thumbnail: Image,
     category: Category,
-    read_label: &'static str,
+    read_label: String,
 ) -> impl IntoView {
     let cta_label = format!("{}: {}", read_label.trim_end_matches(" →"), title);
-    let category_href = category.slug().to_string();
-    let category_label = format!("[{}]", category.title().to_string());
 
     view! {
         <article class="group grid min-w-0 grid-cols-[11rem_minmax(0,1fr)_auto] items-center gap-6 border-b border-terminal-border px-6 py-5 transition-colors duration-[140ms] last:border-b-0 hover:bg-terminal-elevated max-md:grid-cols-[6rem_minmax(0,1fr)] max-md:items-start max-md:gap-3 max-md:px-[0.875rem] max-md:py-[0.875rem]">
@@ -29,8 +27,8 @@ pub fn ArticleCard(
                     <span class="text-terminal-cyan">
                     {date}
                     </span>
-                    <A href=category_href attr:class="text-terminal-amber">
-                        {category_label}
+                    <A href=category.slug().to_string() attr:class="text-terminal-amber">
+                        {format!("[{}]", category.title().as_str())}
                     </A>
                 </div>
                 <h2 class="m-0 font-instrument text-lg font-semibold leading-[1.35] max-md:text-base">
