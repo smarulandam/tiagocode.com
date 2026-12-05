@@ -1,10 +1,19 @@
 use leptos::{ev, prelude::*, web_sys};
-use leptos_router::hooks::use_params_map;
+use leptos_router::hooks::{use_location, use_params_map};
 use wasm_bindgen::JsCast;
 
 #[component]
 pub fn LanguageSwitcher() -> impl IntoView {
     let params = use_params_map();
+    let location = use_location();
+    let is_terminal_site = Memo::new(move |_| {
+        let path = location.pathname.get();
+        matches!(
+            path.as_str(),
+            "/" | "/en" | "/es" | "/articles" | "/es/articulos"
+        ) || path.starts_with("/articles/")
+            || path.starts_with("/es/articulos/")
+    });
     let (is_open, set_is_open) = signal(false);
     let active_language = params.read_untracked().get("lang").unwrap_or("en".into());
     let is_english_active = active_language == "en";
@@ -55,15 +64,28 @@ pub fn LanguageSwitcher() -> impl IntoView {
         >
             <button
                 type="button"
-                class="flex cursor-pointer items-center gap-1"
+                class=move || {
+                    format!(
+                        "flex cursor-pointer items-center gap-1 {}",
+                        if is_terminal_site.get() {
+                            "min-h-[1.8rem] rounded border border-terminal-border px-2 py-1 font-jetbrains text-xs font-medium leading-none text-terminal-muted"
+                        } else {
+                            ""
+                        }
+                    )
+                }
                 aria-label="Change language"
                 aria-haspopup="menu"
                 aria-expanded=move || if is_open.get() { "true" } else { "false" }
                 on:click=move |_| set_is_open.update(|value| *value = !*value)
             >
                 <span class="sr-only">Change language</span>
+                <span class=move || if is_terminal_site.get() { "inline" } else { "hidden" }>
+                    "EN / ES"
+                </span>
                 <svg
                     class="size-[1.15rem]"
+                    class:hidden=move || is_terminal_site.get()
                     viewBox="0 0 16 16"
                     fill="currentColor"
                     xmlns="http://www.w3.org/2000/svg"
@@ -78,6 +100,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                 </svg>
                 <svg
                     class="h-3 w-3"
+                    class:hidden=move || is_terminal_site.get()
                     viewBox="0 0 12 12"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -141,7 +164,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                         <span
                             class=move || {
                                 format!(
-                                    "font-mono text-[0.62rem] uppercase tracking-[0.18em] {}",
+                                    "font-mono text-xs uppercase tracking-[0.18em] {}",
                                     if is_english_active {
                                         "text-white/78"
                                     } else {
@@ -191,7 +214,7 @@ pub fn LanguageSwitcher() -> impl IntoView {
                         <span
                             class=move || {
                                 format!(
-                                    "font-mono text-[0.62rem] uppercase tracking-[0.18em] {}",
+                                    "font-mono text-xs uppercase tracking-[0.18em] {}",
                                     if is_spanish_active {
                                         "text-white/78"
                                     } else {

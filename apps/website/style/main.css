@@ -1,4 +1,20 @@
 @import "tailwindcss";
+@font-face {
+    font-family: "Instrument Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/assets/fonts/instrument-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
 
 @font-face {
     font-family: "Open Sans";
@@ -81,6 +97,8 @@ html {
 }
 
 @theme {
+    --font-instrument: "Instrument Sans", sans-serif;
+    --font-jetbrains: "JetBrains Mono", monospace;
     --font-opensans: "Open Sans", sans-serif;
     --font-poppins: "Poppins", sans-serif;
     --font-mono: "Roboto Mono", monospace;
@@ -93,6 +111,17 @@ html {
     --color-sheengold: #bb9f06;
     --color-zeus: #242424;
 
+    --color-terminal-bg: #fdf6e3;
+    --color-terminal-surface: #f5ebd0;
+    --color-terminal-elevated: #ede0c0;
+    --color-terminal-border: #d9ceb2;
+    --color-terminal-text: #0f172a;
+    --color-terminal-muted: #475569;
+    --color-terminal-green: #0b5d56;
+    --color-terminal-green-dim: #d1fae5;
+    --color-terminal-amber: #92400e;
+    --color-terminal-cyan: #1d4ed8;
+
     --shadow-smoke-shadow: 0 8px 26px 0 rgba(22, 24, 26, 0.15);
     --shadow-smoke-shadow-hover: 0 14px 34px 0 rgba(22, 24, 26, 0.22);
 
@@ -100,6 +129,8 @@ html {
 
     --animate-bgLine: lineMove 8s linear infinite;
     --animate-loader: loaderLetter 1s linear infinite;
+
+    --breakpoint-compact: 24.5rem;
 }
 
 @keyframes lineMove {

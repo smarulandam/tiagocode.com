@@ -9,18 +9,20 @@ use crate::adapters::driver::leptos_webui::views::components::common::{
 
 #[component]
 pub fn BlogListPage() -> impl IntoView {
-    let language = use_params_map()
-        .get_untracked()
-        .get("lang")
-        .unwrap_or("en".into());
-    let slug = use_params_map()
-        .get_untracked()
-        .get("page")
-        .unwrap_or("articles".into());
+    let route_params = use_params_map();
 
     let page_data = Resource::new(
-        move || (language.clone(), slug.clone()),
-        |(language, slug)| articles_list_controller(language, format!("/{slug}")),
+        move || {
+            let route_params = route_params.get();
+            (
+                route_params.get("lang").unwrap_or("en".into()),
+                route_params.get("page").unwrap_or("articles".into()),
+                route_params.get("category"),
+            )
+        },
+        |(language, slug, category)| {
+            articles_list_controller(language, format!("/{slug}"), category)
+        },
     );
 
     view! {
@@ -37,10 +39,8 @@ pub fn BlogListPage() -> impl IntoView {
 
                     view! {
                         <SeoMetaTags metatags=page.metatags().clone() />
-                        <div class="flex flex-col justify-center gap-6 lg:flex-row lg:gap-8 xl:gap-12">
-                            <div class="mb-12 flex w-full flex-col gap-6">
-                                <ArticleListSection articles=articles categories=categories />
-                            </div>
+                        <div class="articles-page">
+                            <ArticleListSection articles=articles categories=categories />
                         </div>
                     }.into_any()
                 })

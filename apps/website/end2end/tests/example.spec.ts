@@ -1,31 +1,301 @@
 import { test, expect } from "@playwright/test";
 
+test(
+  "article listing hydrates without a terminal navigation mismatch",
+  async ({ page }) => {
+  const hydrationErrors: string[] = [];
+  page.on("pageerror", (error) => {
+    if (/hydration|unrecoverable/i.test(error.message)) {
+      hydrationErrors.push(error.message);
+    }
+  });
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /hydration|unrecoverable/i.test(message.text())
+    ) {
+      hydrationErrors.push(message.text());
+    }
+  });
+
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+
+  await expect(
+    page.getByRole("navigation", { name: "Primary navigation" }),
+  ).toBeVisible();
+  expect(hydrationErrors).toEqual([]);
+  },
+);
+
+test("the design footer is shared across homepage and article pages", async ({ page }) => {
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+  const articleHref = await page
+    .locator("section[aria-label='Articles list'] article h2 a")
+    .first()
+    .getAttribute("href");
+  expect(articleHref).not.toBeNull();
+
+  for (const path of ["/", "/articles", articleHref!]) {
+    await page.goto(new URL(path, "http://localhost:3000").toString(), {
+      waitUntil: "networkidle",
+    });
+
+    const footer = page.locator("footer");
+    await expect(footer).toHaveCount(1);
+    await expect(footer).toHaveCSS("background-color", "rgb(253, 246, 227)");
+    await expect(footer).toContainText("Made with love by Santiago Marulanda");
+    await expect(
+      footer.getByRole("navigation", { name: "Footer navigation" }),
+    ).toBeVisible();
+    await expect(footer.locator("nav a").first()).toBeVisible();
+
+  }
+});
+
+test("the global footer stays at the end on tall short-content pages", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 2040 });
+
+  for (const path of ["/", "/articles"]) {
+    await page.goto(`http://localhost:3000${path}`, { waitUntil: "networkidle" });
+    const footer = await page.locator("footer").boundingBox();
+    expect(footer).not.toBeNull();
+    expect(Math.round(footer!.y + footer!.height)).toBeGreaterThanOrEqual(2039);
+  }
+});
+
+test("category filters update without reloading the page", async ({ page }) => {
+  const documentRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") documentRequests.push(request.url());
+  });
+
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+  await expect(page.locator("section[aria-label='Articles list'] article")).toHaveCount(3);
+
+  await Promise.all([
+    page.waitForURL(/\/articles\/operating-systems$/),
+    page
+      .getByRole("group", { name: "Filter articles by category" })
+      .getByRole("link", { name: /Operating systems/ })
+      .click(),
+  ]);
+
+  await expect(page.locator("section[aria-label='Articles list'] article")).toHaveCount(1);
+  const activeCategory = page
+    .getByRole("group", { name: "Filter articles by category" })
+    .getByRole("link", { name: /Operating systems/ });
+  const activePill = activeCategory.locator("..");
+  await expect(activeCategory).toBeVisible();
+  await expect(activePill).toHaveCSS("background-color", "rgb(209, 250, 229)");
+  await expect(activePill).toHaveCSS("color", "rgb(11, 93, 86)");
+  expect(documentRequests).toHaveLength(1);
+});
+
+test("article listing follows the terminal directory design", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+
+  await expect(
+    page.getByRole("navigation", { name: "Primary navigation" }),
+  ).toBeVisible();
+  const navBounds = await page.locator("nav[aria-label='Primary navigation'] > div > a").boundingBox();
+  const headerBounds = await page.locator("section[aria-label='Articles header and categories']").boundingBox();
+  const listBounds = await page.locator("section[aria-label='Articles list']").boundingBox();
+  expect(navBounds).not.toBeNull();
+  expect(headerBounds).not.toBeNull();
+  expect(listBounds).not.toBeNull();
+  expect(Math.round(navBounds!.x)).toBe(88);
+  expect(Math.round(headerBounds!.width)).toBe(1104);
+  expect(Math.abs(navBounds!.x - headerBounds!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(navBounds!.x - listBounds!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(headerBounds!.width - listBounds!.width)).toBeLessThanOrEqual(1);
+  await expect(page.getByRole("heading", { name: "Blog" })).toBeVisible();
+  const allArticleCount = await page.locator("section[aria-label='Articles list'] article").count();
+  expect(allArticleCount).toBeGreaterThan(0);
+  await expect(page.locator("section[aria-label='Articles list'] article").first()).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "Filter articles by category" }),
+  ).toBeVisible();
+
+  await Promise.all([
+    page.waitForURL(/\/articles\/operating-systems$/),
+    page
+      .getByRole("group", { name: "Filter articles by category" })
+      .getByRole("link", { name: /Operating systems/ })
+      .click(),
+  ]);
+  await expect(page.locator("section[aria-label='Articles list'] article")).toHaveCount(1);
+  const filteredArticleCount = await page.locator("section[aria-label='Articles list'] article").count();
+  expect(filteredArticleCount).toBeGreaterThan(0);
+  expect(filteredArticleCount).toBeLessThan(allArticleCount);
+  await expect(page.locator("section[aria-label='Articles list'] article").first()).toBeVisible();
+});
+
+test("redesigned pages keep body text at 16px and interface text at least 12px", async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(page.locator("#home-title + p")).toHaveCSS("font-size", "16px");
+    await expect(page.locator("nav[aria-label='Primary navigation'] a.inline-flex.min-h-8[aria-current='page']"))
+      .toHaveCSS("font-size", "12px");
+
+    await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+    await expect(page.locator("section[aria-label='Articles header and categories'] > div p").nth(1))
+      .toHaveCSS("font-size", "16px");
+    await expect(page.locator("section[aria-label='Articles list'] article p").first())
+      .toHaveCSS("font-size", "16px");
+    await expect(page.locator("section[aria-label='Articles list'] article .tabular-nums").first())
+      .toHaveCSS("font-size", "12px");
+  }
+});
+
+test("homepage and article listing use a 72rem desktop content width", async ({ page }) => {
+  for (const width of [1280, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const expectedLeft = width === 1280 ? 88 : 248;
+
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    const home = await page.evaluate(() => ({
+      brandLeft: document.querySelector("nav[aria-label='Primary navigation'] > div > a")!.getBoundingClientRect().x,
+      panelLeft: document.querySelector("#about")!.getBoundingClientRect().x,
+      panelWidth: document.querySelector("#about")!.getBoundingClientRect().width,
+    }));
+    expect(Math.round(home.brandLeft)).toBe(expectedLeft);
+    expect(Math.round(home.panelLeft)).toBe(expectedLeft);
+    expect(Math.round(home.panelWidth)).toBe(1104);
+
+    await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+    const articles = await page.evaluate(() => ({
+      brandLeft: document.querySelector("nav[aria-label='Primary navigation'] > div > a")!.getBoundingClientRect().x,
+      panelLeft: document.querySelector("section[aria-label='Articles header and categories']")!.getBoundingClientRect().x,
+      panelWidth: document.querySelector("section[aria-label='Articles header and categories']")!.getBoundingClientRect().width,
+    }));
+    expect(Math.round(articles.brandLeft)).toBe(expectedLeft);
+    expect(Math.round(articles.panelLeft)).toBe(expectedLeft);
+    expect(Math.round(articles.panelWidth)).toBe(1104);
+  }
+});
+
+test("homepage background fills a tall desktop viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 2040 });
+  await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+
+  await expect(page.locator("footer")).toHaveCSS(
+    "background-color",
+    "rgb(253, 246, 227)",
+  );
+  const footer = await page.locator("footer").boundingBox();
+  expect(footer).not.toBeNull();
+  expect(Math.round(footer!.y + footer!.height)).toBeGreaterThanOrEqual(2039);
+});
+
+test("only the current page is highlighted in the terminal navigation", async ({ page }) => {
+  for (const [path, activeIndex] of [["/", 0], ["/articles", 1]] as const) {
+    await page.goto(`http://localhost:3000${path}`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("navigation", { name: "Site sections" }).getByRole("link", { name: /resume/i })).toHaveCount(0);
+    const links = await page.locator("[aria-label='Site sections'] a").evaluateAll((anchors) =>
+      anchors.map((anchor) => ({
+        current: anchor.getAttribute("aria-current") === "page",
+        background: getComputedStyle(anchor).backgroundColor,
+      })),
+    );
+
+    expect(links.filter((link) => link.current)).toHaveLength(1);
+    expect(links[activeIndex].current).toBe(true);
+    expect(links[activeIndex].background).not.toBe(
+      links[1 - activeIndex].background,
+    );
+  }
+});
+
+test("homepage and article spacing follows the mobile reference", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+
+  const homeSpacing = await page.evaluate(() => {
+    const box = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect();
+    return {
+      navLeft: Math.round(box("nav[aria-label='Primary navigation'] > div > a").x),
+      aboutLeft: Math.round(box("#about").x),
+      avatarWidth: Math.round(document.querySelector("#about img")!.parentElement!.getBoundingClientRect().width),
+      articlePadding: getComputedStyle(boxElement("#blog a")).padding,
+      articleImage: Math.round(box("#blog img").width),
+      articleImageHeight: Math.round(box("#blog img").height),
+    };
+
+    function boxElement(selector: string) {
+      return document.querySelector(selector)!;
+    }
+  });
+
+  expect(homeSpacing.navLeft).toBe(16);
+  expect(homeSpacing.aboutLeft).toBe(16);
+  expect(homeSpacing.avatarWidth).toBe(56);
+  expect(homeSpacing.articlePadding).toBe("14px");
+  expect(homeSpacing.articleImage).toBe(96);
+  expect(homeSpacing.articleImageHeight).toBe(64);
+
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
+  const articleSpacing = await page.evaluate(() => {
+    const box = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect();
+    const style = (selector: string) =>
+      getComputedStyle(document.querySelector(selector)!);
+    return {
+      navLeft: Math.round(box("nav[aria-label='Primary navigation'] > div > a").x),
+      headerLeft: Math.round(box("section[aria-label='Articles header and categories']").x),
+      headerPadding: style("section[aria-label='Articles header and categories']").padding,
+      rowPadding: style("section[aria-label='Articles list'] article").padding,
+      rowGap: style("section[aria-label='Articles list'] article").columnGap,
+      imageWidth: Math.round(document.querySelector("section[aria-label='Articles list'] article img")!.parentElement!.parentElement!.getBoundingClientRect().width),
+      imageHeight: Math.round(document.querySelector("section[aria-label='Articles list'] article img")!.parentElement!.parentElement!.getBoundingClientRect().height),
+    };
+  });
+
+  expect(articleSpacing.navLeft).toBe(16);
+  expect(articleSpacing.headerLeft).toBe(16);
+  expect(articleSpacing.headerPadding).toBe("14px");
+  expect(articleSpacing.rowPadding).toBe("14px");
+  expect(articleSpacing.rowGap).toBe("12px");
+  expect(articleSpacing.imageWidth).toBe(96);
+  expect(articleSpacing.imageHeight).toBe(64);
+});
+
 test("website smoke flow covers portfolio, articles list, and article detail", async ({
   page,
 }) => {
-  await page.goto("http://localhost:3000/");
-  await expect(page.getByAltText("Tiagocode Logo")).toBeVisible();
-  await expect(page.getByText("Made with love by Santiago Marulanda")).toBeVisible();
+  await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+  await expect(
+    page.getByRole("navigation", { name: "Primary navigation" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Santiago Marulanda — Software Developer",
+    }),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toContainText(
+    "Made with love by Santiago Marulanda",
+  );
 
-  await page.goto("http://localhost:3000/articles");
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
   await expect(page.getByText("My Tech Articles")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Blog" })).toBeVisible();
 
-  const firstArticleLink = page.locator('a[href^="/articles/"]').first();
+  const firstArticleLink = page.locator("section[aria-label='Articles list'] article h2 a").first();
   await expect(firstArticleLink).toBeVisible();
 
   const articlePath = await firstArticleLink.getAttribute("href");
   expect(articlePath).toBeTruthy();
 
-  await page.goto(`http://localhost:3000${articlePath!}`);
-  await expect(page.getByText("Article detail")).toBeVisible();
-  await expect(page.locator(".article-detail")).toBeVisible();
+  await page.goto(`http://localhost:3000${articlePath!}`, { waitUntil: "networkidle" });
+  await expect(page.locator(".article-shell")).toBeVisible();
 });
 
 test("language switcher redirects to spanish home from english routes on desktop", async ({
   page,
 }) => {
-  await page.goto("http://localhost:3000/articles");
+  await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
 
   const languageTrigger = page.getByRole("button", { name: "Change language" });
   await expect(languageTrigger).toBeVisible();
@@ -45,17 +315,15 @@ test("language switcher stays visible on mobile and redirects to english home", 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("http://localhost:3000/es/articulos");
+  await page.goto("http://localhost:3000/es/articulos", { waitUntil: "networkidle" });
 
   const languageTrigger = page.getByRole("button", { name: "Change language" });
-  const mobileMenuTrigger = page.locator('button[aria-controls="mobile-menu"]');
-
   await expect(languageTrigger).toBeVisible();
-  await expect(mobileMenuTrigger).toBeVisible();
 
   await languageTrigger.click();
   await expect(page.getByRole("menu", { name: "Language options" })).toBeVisible();
 
+  await languageTrigger.focus();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu", { name: "Language options" })).toBeHidden();
 
@@ -68,10 +336,10 @@ test("language switcher stays visible on mobile and redirects to english home", 
 });
 
 test("logo preserves spanish home when browsing spanish routes", async ({ page }) => {
-  await page.goto("http://localhost:3000/es/articulos");
+  await page.goto("http://localhost:3000/es/articulos", { waitUntil: "networkidle" });
 
   await Promise.all([
     page.waitForURL("http://localhost:3000/es"),
-    page.getByRole("link", { name: "Tiagocode Logo" }).click(),
+    page.locator("nav[aria-label='Primary navigation'] > div > a").click(),
   ]);
 });

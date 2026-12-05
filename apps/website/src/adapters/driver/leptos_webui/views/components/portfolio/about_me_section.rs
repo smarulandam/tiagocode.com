@@ -1,9 +1,7 @@
 use leptos::prelude::*;
 
-use crate::adapters::driver::leptos_webui::views::components::common::{
-    ImageView, Pill, PrimarySectionTitle, SectionContainer, SectionDescription, SectionEyebrow,
-};
-use crate::application::domain::common::{Document, Image};
+use crate::adapters::driver::leptos_webui::views::components::common::ImageView;
+use crate::application::domain::common::Image;
 
 #[component]
 pub fn AboutMeSection(
@@ -13,57 +11,50 @@ pub fn AboutMeSection(
     skills: Vec<String>,
     profile_picture: Image,
     years_of_experience: u8,
-    cv_document: Document,
 ) -> impl IntoView {
-    let _ = cv_document;
-
     view! {
-        <SectionContainer id="about".into()>
-            <div class="flex flex-col gap-5 lg:flex-row lg:gap-10">
-                <div>
-                    <div class="flex justify-center relative h-fit">
-                        <ImageView
-                            image=profile_picture
-                            class="min-w-52 min-h-52 max-w-64 max-h-64 rounded-full"
-                            loading=Some("eager")
-                            decoding=Some("async")
-                            fetchpriority=Some("high")
-                        />
-                    </div>
-                    <div class="flex items-center justify-center">
-                        <div class="pe-2">
-                            <div class="font-mono font-semibold text-6xl stroke-text">
-                                <span class="counter">{years_of_experience}</span>
-                            </div>
-                        </div>
-                        <div class="py-2">
-                            <span class="block text-2xl font-normal mb-1">+</span>
-                            <p class="font-mono font-medium text-sm uppercase tracking-[0.5px]">Years of Experience</p>
-                        </div>
+        <section id="about" aria-labelledby="home-title" class="flex flex-col gap-5 rounded-lg border border-terminal-border bg-terminal-surface p-6 max-md:gap-4 max-md:p-4">
+            <div class="flex items-center justify-between gap-4 border-b border-terminal-border pb-[0.8rem] font-jetbrains text-xs leading-[1.5] text-terminal-green max-md:items-start" aria-hidden="true">
+                <p>
+                    <span class="text-terminal-amber">"santiago@dev"</span>
+                    ":"
+                    <span class="text-terminal-cyan">"~"</span>
+                    " $ whoami --about-me"
+                </p>
+                <span class="flex-none rounded-full bg-terminal-green-dim px-[0.6rem] py-[0.3rem] font-instrument text-xs font-medium leading-[1.4] text-terminal-green max-md:max-w-[9.5rem] max-md:text-right">
+                    {format!("{years_of_experience}+ years of experience · Colombia → Malta")}
+                </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-10 max-md:items-start max-md:gap-4 max-compact:flex-col-reverse">
+                <div class="flex min-w-0 flex-1 flex-col gap-3 max-md:gap-[0.55rem]">
+                    <span class="text-xs font-bold tracking-[0.04em] text-terminal-amber">{subtitle}</span>
+                    <h1 id="home-title" class="m-0 text-3xl font-bold leading-[1.15] tracking-[-0.035em] text-terminal-text [text-wrap:balance] max-md:text-2xl">{format!("Santiago Marulanda — {title}")}</h1>
+                    <p class="m-0 text-base leading-[1.65] text-terminal-muted [text-wrap:pretty]">{text}</p>
+                    <div class="mt-[0.35rem] flex flex-wrap gap-[0.4rem]" aria-label="Skills">
+                        {skills.into_iter().map(|skill| view! { <span class="rounded border border-terminal-border bg-terminal-elevated px-2 py-[0.2rem] text-xs leading-[1.4] text-terminal-text">{skill}</span> }).collect_view()}
                     </div>
                 </div>
-                <div>
-                    <SectionEyebrow text=subtitle />
-                    <PrimarySectionTitle text=title />
-                    <SectionDescription text=text />
-                    <div class="mt-5 flex flex-wrap gap-3">
-                        {skills
-                            .into_iter()
-                            .map(|skill| view! { <Pill text=skill.to_string() class="me-0" /> })
-                            .collect_view()}
-                    </div>
-                    // <div class="mb-2 flex justify-end">
-                    //     <a
-                    //         href=cv_document.url().to_string()
-                    //         class="inline-flex items-center rounded-full border border-black border-dashed px-6 py-3 font-mono text-sm text-zeus transition ease-out duration-[120ms] hover:bg-black hover:text-white"
-                    //         target="_blank"
-                    //     >
-                    //         <span>"Download cv"</span>
-                    //         <i class="bi bi-cloud-download ps-1"></i>
-                    //     </a>
-                    // </div>
+
+                <div class="h-44 w-44 flex-[0_0_11rem] overflow-hidden rounded-full border-2 border-terminal-border shadow-[0_0_0_0.35rem_var(--color-terminal-elevated)] max-md:h-14 max-md:w-14 max-md:flex-[0_0_3.5rem] max-compact:self-end">
+                    <ImageView
+                        image=profile_picture
+                        with_wrapper=false
+                        class="block h-full w-full scale-[1.12] object-cover"
+                        loading=Some("eager")
+                        decoding=Some("async")
+                        fetchpriority=Some("high")
+                    />
                 </div>
             </div>
-        </SectionContainer>
+
+            <div class="flex flex-wrap items-center gap-[0.4rem] border-t border-terminal-border pt-[0.85rem] font-jetbrains text-xs leading-[1.5] max-md:gap-[0.35rem]" aria-hidden="true">
+                <span class="text-terminal-green">"$"</span>
+                <span class="mr-auto text-terminal-muted max-md:basis-32">"quick links"</span>
+                <span class="rounded border border-terminal-border bg-terminal-elevated px-[0.45rem] py-[0.15rem] text-xs text-terminal-muted">"ls ./blog"</span>
+                <span class="rounded border border-terminal-border bg-terminal-elevated px-[0.45rem] py-[0.15rem] text-xs text-terminal-muted">"cat ./resume"</span>
+                <span class="rounded border border-terminal-border bg-terminal-elevated px-[0.45rem] py-[0.15rem] text-xs text-terminal-muted">"cat ./edu"</span>
+            </div>
+        </section>
     }
 }
