@@ -1,3 +1,4 @@
+#![allow(unused_features)]
 #![feature(duration_constructors)]
 #![recursion_limit = "512"]
 

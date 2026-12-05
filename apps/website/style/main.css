@@ -387,7 +387,7 @@ html {
     }
 
     .article-prose {
-        @apply mx-auto w-full max-w-[760px] font-opensans text-base leading-8 text-zeus/82;
+        @apply w-full min-w-0 font-instrument text-base leading-8 text-terminal-text;
     }
 
     .article-prose > * + * {
@@ -395,41 +395,41 @@ html {
     }
 
     .article-prose h1 {
-        @apply mt-8 font-poppins text-[2.05rem] leading-[1.06] font-semibold text-deepsea md:text-[2.35rem];
+        @apply mt-8 font-instrument text-3xl leading-tight font-bold tracking-tight text-terminal-text md:text-4xl;
     }
 
     .article-prose h2 {
-        @apply mt-7 font-poppins text-[1.9rem] leading-[1.12] font-semibold text-deepsea md:text-[2.1rem];
+        @apply mt-7 border-b border-terminal-border pb-2 font-instrument text-2xl leading-tight font-bold tracking-tight text-terminal-text;
     }
 
     .article-prose h3 {
-        @apply mt-5 font-poppins text-[1.45rem] leading-[1.18] font-semibold text-zeus/92 md:text-[1.6rem];
+        @apply mt-5 font-instrument text-xl leading-tight font-semibold text-terminal-text;
     }
 
     .article-prose h4 {
-        @apply mt-4 font-poppins text-[1.2rem] leading-[1.24] font-semibold text-zeus/82 md:text-[1.3rem];
+        @apply mt-4 font-instrument text-lg leading-snug font-semibold text-terminal-text;
     }
 
     .article-prose h5 {
-        @apply mt-4 font-poppins text-[1.05rem] leading-[1.3] font-semibold text-zeus/72;
+        @apply mt-4 font-instrument text-base leading-normal font-semibold text-terminal-text;
     }
 
     .article-prose h6 {
-        @apply mt-3 font-poppins text-base leading-[1.35] font-semibold text-zeus/64;
+        @apply mt-3 font-instrument text-base leading-normal font-semibold text-terminal-muted;
     }
 
     .article-prose a {
-        @apply font-medium text-teal underline decoration-teal/30 underline-offset-4 transition duration-150 ease-out;
+        @apply font-medium text-terminal-cyan underline decoration-terminal-cyan/40 underline-offset-4 transition-colors;
     }
 
     .article-prose a:hover {
-        @apply text-deepsea decoration-teal/55;
+        @apply text-terminal-green decoration-terminal-green;
     }
 
     .article-prose p,
     .article-prose p > span,
     .article-prose li {
-        @apply text-base leading-8 text-zeus/82;
+        @apply text-base leading-8 text-terminal-text;
     }
 
     .article-prose div,
@@ -441,7 +441,7 @@ html {
     }
 
     .article-prose strong {
-        @apply font-semibold text-zeus;
+        @apply font-semibold text-terminal-text;
     }
 
     .article-prose ul {
@@ -453,16 +453,16 @@ html {
     }
 
     .article-prose blockquote {
-        @apply my-8 rounded-r-[1.1rem] border-l-4 border-teal/35 bg-smoke/70 px-5 py-4;
+        @apply my-8 rounded-r-lg border-l-4 border-terminal-amber bg-terminal-elevated px-5 py-4;
     }
 
     .article-prose blockquote p {
-        @apply m-0 font-poppins text-[1.2rem] font-medium leading-8 text-deepsea/76;
+        @apply m-0 font-instrument text-lg font-medium leading-7 text-terminal-text;
     }
 
     .article-prose table,
     .article-prose .table {
-        @apply my-8 w-full border border-black/8 bg-white;
+        @apply my-8 w-full border border-terminal-border bg-terminal-surface;
         border-collapse: separate;
         border-spacing: 0;
         border-radius: 0.95rem;
@@ -470,14 +470,14 @@ html {
 
     .article-prose table td,
     .article-prose .table td {
-        @apply border-b border-black/6 px-4 py-3 text-left align-top text-[1rem] leading-7 text-zeus/80 md:px-5 md:py-3;
+        @apply border-b border-terminal-border px-4 py-3 text-left align-top text-base leading-7 text-terminal-text md:px-5;
         overflow-wrap: break-word;
         word-break: normal;
     }
 
     .article-prose table thead th,
     .article-prose .table thead th {
-        @apply border-b border-black/8 bg-[#f5f8fa] px-4 py-3 text-left font-poppins text-[0.9rem] font-semibold leading-6 text-deepsea/82 md:px-5;
+        @apply border-b border-terminal-border bg-terminal-elevated px-4 py-3 text-left font-instrument text-sm font-semibold leading-6 text-terminal-text md:px-5;
         overflow-wrap: break-word;
         word-break: normal;
     }
@@ -515,7 +515,7 @@ html {
 
     .article-prose table tbody tr:nth-child(even) td,
     .article-prose .table tbody tr:nth-child(even) td {
-        @apply bg-[#fbfcfd];
+        @apply bg-terminal-bg/70;
     }
 
     .article-prose table :where(p, div, ul, ol),
@@ -539,7 +539,7 @@ html {
     .article-prose .code-toolbar > .toolbar > .toolbar-item > button,
     .article-prose .code-toolbar > .toolbar > .toolbar-item > a,
     .article-prose .code-toolbar > .toolbar > .toolbar-item > span {
-        @apply inline-flex min-h-9 cursor-pointer items-center rounded-full border border-white/12 bg-white/8 px-2.5 py-1.5 font-opensans text-sm font-semibold text-white/84 transition duration-150 ease-out;
+        @apply inline-flex min-h-9 cursor-pointer items-center rounded border border-white/15 bg-white/10 px-2.5 py-1.5 font-instrument text-sm font-semibold text-white/90 transition-colors;
         backdrop-filter: blur(10px);
     }
 
@@ -572,7 +572,7 @@ html {
     }
 
     .article-prose :not(pre) > code {
-        @apply rounded-lg border border-black/8 bg-[#edf4f7] px-2 py-1 font-mono text-[0.95rem] text-deepsea;
+        @apply rounded border border-terminal-border bg-terminal-elevated px-2 py-1 font-jetbrains text-sm text-terminal-green;
     }
 
     .article-prose code[class*="language-"]:not(pre code) {
@@ -642,120 +642,53 @@ html {
         scroll-margin-top: 9rem;
     }
 
-    .article-table-of-contents-panel {
-        @apply rounded-[1.35rem] border border-black/6 bg-[#f9fbfc] p-4 shadow-[0_14px_28px_rgba(36,36,36,0.06)] xl:p-5;
+    .article-content .article-prose h2::before {
+        content: "## ";
+        @apply font-jetbrains text-base font-medium text-terminal-amber;
     }
 
-    .article-table-of-contents-label {
-        @apply font-mono text-[0.7rem] uppercase tracking-[0.2em] text-teal/72;
-    }
-
-    .article-table-of-contents-list {
-        @apply mt-3.5 flex flex-col gap-1;
+    .article-content .article-prose h3::before {
+        content: "### ";
+        @apply font-jetbrains text-sm font-medium text-terminal-amber;
     }
 
     .article-table-of-contents-item {
-        @apply relative block rounded-[0.95rem] px-3 py-2.5 font-opensans text-sm leading-[1.35] text-zeus/60 transition duration-[140ms] ease-out;
+        @apply font-instrument text-terminal-muted;
     }
 
-    .article-table-of-contents-item > span {
+    .article-table-of-contents-label {
         display: -webkit-box;
         overflow: hidden;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
     }
 
-    .article-table-of-contents-item::before {
-        content: "";
-        @apply absolute bottom-2.5 left-3 top-2.5 w-px rounded-full bg-teal/10 transition duration-[140ms] ease-out;
-        transform: scaleY(0.4);
-        transform-origin: center;
-    }
-
-    .article-table-of-contents-item:hover {
-        @apply bg-white text-deepsea/92 shadow-[0_8px_18px_rgba(36,36,36,0.05)];
-    }
-
-    .article-table-of-contents-item:hover::before,
-    .article-table-of-contents-item.is-active::before {
-        @apply bg-teal/38;
-        transform: scaleY(1);
-    }
-
     .article-table-of-contents-item.is-active {
-        @apply bg-white font-semibold text-deepsea shadow-[0_10px_22px_rgba(8,127,140,0.1)];
+        @apply bg-terminal-green-dim font-medium text-terminal-green;
+    }
+
+    .article-table-of-contents-item.is-active:hover {
+        @apply text-terminal-green;
     }
 
     .article-table-of-contents-item.is-disabled {
-        @apply cursor-default text-zeus/40;
+        @apply cursor-default;
     }
 
     .article-table-of-contents-item.is-disabled:hover {
-        @apply bg-transparent text-zeus/40 shadow-none;
-    }
-
-    .article-table-of-contents-item.is-disabled:hover::before {
-        @apply bg-teal/12;
-        transform: scaleY(0.4);
-    }
-
-    .article-table-of-contents-item-level-1 {
-        @apply pl-4 font-semibold text-deepsea/82;
-    }
-
-    .article-table-of-contents-item-level-2 {
-        @apply pl-5 font-semibold text-deepsea/78;
-    }
-
-    .article-table-of-contents-item-level-3 {
-        @apply pl-10 text-zeus/54;
-    }
-
-    .article-table-of-contents-item-level-3::before {
-        left: 1.45rem;
-        @apply bg-teal/12;
-    }
-
-    .article-table-of-contents-button {
-        @apply fixed bottom-5 right-5 z-40 inline-flex cursor-pointer items-center gap-3 rounded-full border border-deepsea/10 bg-deepsea px-4 py-3 font-poppins text-sm font-semibold text-white shadow-[0_18px_38px_rgba(9,82,86,0.28)] transition duration-[140ms] ease-out;
-    }
-
-    .article-table-of-contents-button:hover {
-        @apply bg-teal;
-        transform: translateY(-1px);
-    }
-
-    .article-table-of-contents-button:focus-visible {
-        @apply outline-none ring-2 ring-teal/25 ring-offset-2 ring-offset-white;
-    }
-
-    .article-table-of-contents-button-badge {
-        @apply inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-white/14 px-2 font-mono text-[0.72rem] tracking-[0.08em] text-white/88;
-    }
-
-    .article-table-of-contents-sheet-overlay {
-        @apply fixed inset-0 z-40 bg-[#07111b]/34 backdrop-blur-[2px];
-    }
-
-    .article-table-of-contents-sheet {
-        @apply fixed inset-x-0 bottom-0 z-50 rounded-t-[1.65rem] border border-black/8 bg-white px-5 pb-6 pt-5 shadow-[0_-18px_44px_rgba(11,19,32,0.22)];
-        max-height: min(78vh, 640px);
-    }
-
-    .article-table-of-contents-sheet-list {
-        @apply mt-4 flex max-h-[58vh] flex-col gap-1.5 overflow-y-auto pr-1 pb-2;
+        @apply bg-transparent text-terminal-muted;
     }
 
     .article-media {
-        @apply mx-auto w-full max-w-[760px];
+        @apply w-full min-w-0;
     }
 
     .article-media-frame {
-        @apply relative overflow-hidden rounded-[1.1rem] border border-black/8 bg-[#dbe3e8] p-3 shadow-[0_18px_34px_rgba(36,36,36,0.08)] md:p-4;
+        @apply relative overflow-hidden rounded-lg border border-terminal-border bg-terminal-surface p-3 md:p-4;
     }
 
     .article-media-viewport {
-        @apply flex items-center justify-center rounded-[0.9rem] bg-[#eef3f6] p-3 md:p-4;
+        @apply flex items-center justify-center rounded-md bg-terminal-elevated p-3 md:p-4;
     }
 
     .article-media--plain .article-media-frame {
@@ -770,16 +703,15 @@ html {
         @apply overflow-hidden;
     }
 
-    .article-slider-main .splide__slide,
-    .article-slider-thumbnails .splide__slide {
-        @apply overflow-hidden rounded-[0.9rem];
+    .article-slider-main .splide__slide {
+        @apply overflow-hidden;
     }
 
     .article-slider-thumbnails .splide__slide {
-        @apply cursor-pointer rounded-[0.95rem] border border-transparent transition duration-150 ease-out;
+        @apply cursor-pointer overflow-hidden rounded border border-terminal-border opacity-75 transition-opacity hover:opacity-100;
     }
 
     .article-slider-thumbnails .splide__slide.is-active {
-        @apply border-teal/30 opacity-100;
+        @apply border-2 border-terminal-green opacity-100;
     }
 }

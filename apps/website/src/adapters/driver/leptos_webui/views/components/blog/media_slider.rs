@@ -8,65 +8,145 @@ pub fn ArticleMediaSlider(
     slider_id: String,
     thumbnails: Vec<Image>,
     images: Vec<Image>,
+    language: String,
     #[prop(into)] on_open: Callback<usize>,
 ) -> impl IntoView {
-    view! {
-        <div class="article-media" data-slider=slider_id.clone()>
-            <div class="article-media-frame">
-                <div class="splide article-slider-main" id=format!("main-slider-{}", slider_id)>
-                    <div class="splide__track">
-                        <ul class="splide__list">
-                            {images
-                                .clone()
-                                .into_iter()
-                                .enumerate()
-                                .map(|(index, image)| {
-                                    let on_open = on_open;
+    let total_slides = images.len();
+    let initial_caption = images
+        .first()
+        .map(|image| image.alt().to_string())
+        .filter(|alt| !alt.trim().is_empty())
+        .unwrap_or_else(|| {
+            if language == "es" {
+                "Imagen 1".to_string()
+            } else {
+                "Image 1".to_string()
+            }
+        });
+    let initial_counter = format!("{:02} / {:02}", usize::from(total_slides > 0), total_slides);
+    let is_spanish = language == "es";
 
-                                    view! {
-                                        <li class="splide__slide opacity-60 [&.is-active]:opacity-100">
-                                            <div class="article-media-viewport relative min-h-[16rem] md:min-h-[28rem]">
-                                                <button
-                                                    type="button"
-                                                    class="absolute right-5 top-5 z-10 cursor-pointer rounded-full border border-black/10 bg-white/92 px-3.5 py-2 text-sm font-medium text-deepsea shadow-[0_12px_28px_rgba(36,36,36,0.08)] transition duration-[120ms] ease-out hover:border-teal/22 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/25 focus-visible:ring-offset-2"
-                                                    on:click=move |_| on_open.run(index)
-                                                >
-                                                    "Zoom"
-                                                </button>
-                                                <ImageView
-                                                    image=image.clone()
-                                                    class="h-full w-full object-contain"
-                                                    with_wrapper=false
-                                                    loading=Some("lazy")
-                                                    decoding=Some("async")
-                                                />
-                                            </div>
-                                        </li>
-                                    }
-                                })
-                                .collect_view()}
-                        </ul>
+    view! {
+        <section
+            class="article-media flex min-w-0 flex-col gap-4"
+            data-slider=slider_id.clone()
+            data-slider-image-fallback=if is_spanish { "Imagen" } else { "Image" }
+        >
+            <header data-slider-header class="flex items-end justify-between gap-4 border-b border-terminal-border pb-2">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                        <span class="font-jetbrains text-xs font-semibold text-terminal-green">
+                            <span class="text-terminal-amber">"##"</span>
+                            {if is_spanish { " galería" } else { " gallery" }}
+                    </span>
+                    <h2 class="truncate font-instrument text-2xl font-bold tracking-tight text-terminal-text">
+                        {if is_spanish { "Galería del artículo" } else { "Article gallery" }}
+                    </h2>
+                </div>
+                <span data-slider-counter class="shrink-0 font-jetbrains text-xs tabular-nums text-terminal-cyan">
+                    {initial_counter}
+                </span>
+            </header>
+
+            <div class="overflow-hidden rounded-lg border border-terminal-border bg-terminal-surface">
+                <div class="relative">
+                    <div class="splide article-slider-main" id=format!("main-slider-{}", slider_id)>
+                        <div class="splide__track">
+                            <ul class="splide__list">
+                                {images
+                                    .into_iter()
+                                    .enumerate()
+                                    .map(|(index, image)| {
+                                        let on_open = on_open;
+
+                                        view! {
+                                            <li class="splide__slide opacity-60 [&.is-active]:opacity-100">
+                                                <div class="relative aspect-video bg-terminal-elevated">
+                                                    <button
+                                                        type="button"
+                                                        class="absolute right-3 top-3 z-10 rounded-md border border-terminal-border bg-terminal-bg/95 px-3 py-1.5 font-jetbrains text-xs font-medium text-terminal-green shadow-sm transition-colors hover:border-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
+                                                        on:click=move |_| on_open.run(index)
+                                                    >
+                                                {if is_spanish { "Ampliar" } else { "Zoom" }}
+                                                    </button>
+                                                    <ImageView
+                                                        image=image.clone()
+                                                        class="h-full w-full object-cover"
+                                                        with_wrapper=false
+                                                        loading=Some("lazy")
+                                                        decoding=Some("async")
+                                                    />
+                                                </div>
+                                            </li>
+                                        }
+                                    })
+                                    .collect_view()}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center justify-between px-3">
+                        <button
+                            type="button"
+                            data-slider-prev
+                            aria-label=if is_spanish { "Diapositiva anterior" } else { "Previous slide" }
+                            class="pointer-events-auto flex size-9 items-center justify-center rounded-md border border-terminal-border bg-terminal-bg text-sm font-bold text-terminal-text shadow-sm transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
+                        >
+                            "‹"
+                        </button>
+                        <button
+                            type="button"
+                            data-slider-next
+                            aria-label=if is_spanish { "Diapositiva siguiente" } else { "Next slide" }
+                            class="pointer-events-auto flex size-9 items-center justify-center rounded-md border border-terminal-border bg-terminal-bg text-sm font-bold text-terminal-text shadow-sm transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
+                        >
+                            "›"
+                        </button>
                     </div>
                 </div>
 
-                <div class="splide article-slider-thumbnails mt-4" id=format!("thumbnail-slider-{}", slider_id)>
+                <div class="flex items-center justify-between gap-4 border-t border-terminal-border px-4 py-3">
+                    <span data-slider-caption class="min-w-0 truncate font-instrument text-xs text-terminal-muted">
+                        {initial_caption}
+                    </span>
+                    <div data-slider-dots role="group" aria-label=if is_spanish { "Selector de diapositivas" } else { "Slide selector" } class="flex shrink-0 items-center gap-1.5">
+                        {(0..total_slides)
+                            .map(|index| {
+                                view! {
+                                    <button
+                                        type="button"
+                                        data-slider-dot=index
+                                        aria-label=if is_spanish {
+                                            format!("Ir a la diapositiva {}", index + 1)
+                                        } else {
+                                            format!("Go to slide {}", index + 1)
+                                        }
+                                        class=if index == 0 {
+                                            "h-2 w-6 rounded-full bg-terminal-green transition-all"
+                                        } else {
+                                            "size-2 rounded-full bg-terminal-border transition-all"
+                                        }
+                                    ></button>
+                                }
+                            })
+                            .collect_view()}
+                    </div>
+                </div>
+
+                <div class="splide article-slider-thumbnails border-t border-terminal-border bg-terminal-elevated/50 px-4 py-2.5" id=format!("thumbnail-slider-{}", slider_id)>
                     <div class="splide__track">
                         <ul class="splide__list">
                             {thumbnails
-                                .clone()
                                 .into_iter()
                                 .map(|image| {
                                     view! {
-                                        <li class="splide__slide opacity-60 [&.is-active]:opacity-100">
-                                            <div class="overflow-hidden rounded-[0.85rem] bg-white/90">
-                                                <ImageView
-                                                    image=image.clone()
-                                                    class="h-16 w-full object-cover md:h-20"
-                                                    with_wrapper=false
-                                                    loading=Some("lazy")
-                                                    decoding=Some("async")
-                                                />
-                                            </div>
+                                        <li class="splide__slide">
+                                            <ImageView
+                                                image=image
+                                                class="h-14 w-full object-cover"
+                                                with_wrapper=false
+                                                loading=Some("lazy")
+                                                decoding=Some("async")
+                                            />
                                         </li>
                                     }
                                 })
@@ -75,6 +155,6 @@ pub fn ArticleMediaSlider(
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     }
 }

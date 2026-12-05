@@ -27,6 +27,83 @@ test(
   },
 );
 
+test("article table of contents hydrates without marker mismatches", async ({ page }) => {
+  const hydrationErrors: string[] = [];
+  page.on("pageerror", (error) => {
+    if (/hydration|unrecoverable/i.test(error.message)) {
+      hydrationErrors.push(error.message);
+    }
+  });
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration|unrecoverable/i.test(message.text())) {
+      hydrationErrors.push(message.text());
+    }
+  });
+
+  await page.goto(
+    "http://localhost:3000/articles/split-keyboards/build-guide-split-keyboard-ergodash-rev12#step-8",
+    { waitUntil: "networkidle" },
+  );
+  const tocItems = page
+    .locator("nav[aria-label='Article table of contents']")
+    .first()
+    .locator("[data-article-table-of-contents-index]");
+  await expect(tocItems.first()).toBeVisible();
+  await expect(tocItems.nth(0).locator("[aria-hidden='true']")).toHaveClass(/hidden/);
+  await expect(tocItems.nth(3).locator("[aria-hidden='true']")).not.toHaveClass(/hidden/);
+  await expect(tocItems.nth(3).locator("[aria-hidden='true']")).toHaveText("↳");
+  expect(hydrationErrors).toEqual([]);
+});
+
+test("article media sliders hydrate without marker mismatches", async ({ page }) => {
+  const hydrationErrors: string[] = [];
+  page.on("pageerror", (error) => {
+    if (/hydration|unrecoverable/i.test(error.message)) {
+      hydrationErrors.push(error.message);
+    }
+  });
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration|unrecoverable/i.test(message.text())) {
+      hydrationErrors.push(message.text());
+    }
+  });
+
+  await page.goto(
+    "http://localhost:3000/articles/ai/detailed-guide-run-openclaw-raspberry-pi-4",
+    { waitUntil: "networkidle" },
+  );
+
+  await expect(page.locator("[data-slider-counter]").first()).toHaveText("01 / 10");
+  expect(hydrationErrors).toEqual([]);
+});
+
+test("Prism plugins stay error-free after returning from an article", async ({ page }) => {
+  const prismErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /Prism\.plugins|prism-toolbar|prism-copy-to-clipboard/i.test(message.text())) {
+      prismErrors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => {
+    if (/Prism\.plugins|prism-toolbar|prism-copy-to-clipboard/i.test(error.message)) {
+      prismErrors.push(error.message);
+    }
+  });
+
+  await page.goto(
+    "http://localhost:3000/articles/ai/detailed-guide-run-openclaw-raspberry-pi-4",
+    { waitUntil: "networkidle" },
+  );
+  await expect(page.locator("[data-slider-counter]").first()).toHaveText("01 / 10", { timeout: 20000 });
+  await page.getByRole("link", { name: "./blog" }).click();
+  await expect(page).toHaveURL("http://localhost:3000/articles");
+  await page.getByRole("link", { name: "./home" }).click();
+  await expect(page).toHaveURL("http://localhost:3000/");
+  await expect(page.locator("main")).toBeVisible();
+
+  expect(prismErrors).toEqual([]);
+});
+
 test("the design footer is shared across homepage and article pages", async ({ page }) => {
   await page.goto("http://localhost:3000/articles", { waitUntil: "networkidle" });
   const articleHref = await page
@@ -290,6 +367,112 @@ test("website smoke flow covers portfolio, articles list, and article detail", a
 
   await page.goto(`http://localhost:3000${articlePath!}`, { waitUntil: "networkidle" });
   await expect(page.locator(".article-shell")).toBeVisible();
+});
+
+test("article detail follows the terminal design from both article listings", async ({ page }) => {
+  for (const listingPath of ["/articles", "/es/articulos"] as const) {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`http://localhost:3000${listingPath}`, { waitUntil: "networkidle" });
+    const articleHref = await page
+      .locator("section[aria-label='Articles list'] article h2 a")
+      .first()
+      .getAttribute("href");
+    expect(articleHref).toBeTruthy();
+    const detailLanguage = articleHref!.startsWith("/es/") ? "es" : "en";
+
+    await page.goto(`http://localhost:3000${articleHref!}`, { waitUntil: "networkidle" });
+    await expect(page.locator(".article-shell")).toBeVisible();
+    await expect(page.locator("article > header h1")).toBeVisible();
+    await expect(page.locator("article > figure img")).toBeVisible();
+    const desktopColumns = await page.evaluate(() => {
+      const article = document.querySelector(".article-shell .grid > article")!.getBoundingClientRect();
+      const toc = document.querySelector(".article-shell .grid > div > aside")!.getBoundingClientRect();
+      const shell = document.querySelector(".article-shell")!.getBoundingClientRect();
+      const navBrand = document.querySelector("nav[aria-label='Primary navigation'] > div > a")!.getBoundingClientRect();
+      const navActions = document.querySelector("nav[aria-label='Primary navigation'] > div > div")!.getBoundingClientRect();
+      return {
+        articleRight: article.right,
+        tocLeft: toc.left,
+        tocWidth: toc.width,
+        shellLeft: shell.left,
+        shellRight: shell.right,
+        navLeft: navBrand.left,
+        navRight: navActions.right,
+      };
+    });
+    expect(desktopColumns.tocWidth).toBeGreaterThan(0);
+    expect(desktopColumns.tocLeft).toBeGreaterThanOrEqual(desktopColumns.articleRight);
+    expect(Math.abs(desktopColumns.shellLeft - desktopColumns.navLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(desktopColumns.shellRight - desktopColumns.navRight)).toBeLessThanOrEqual(1);
+    const tableOfContentsStyles = await page.locator(".article-shell .grid > div > aside > div").evaluate((panel) => {
+      const style = getComputedStyle(panel);
+      const header = panel.querySelector("[data-article-toc-header]")!;
+      const firstLink = panel.querySelector("nav a")!;
+      return {
+        backgroundColor: style.backgroundColor,
+        padding: style.padding,
+        headerBorderBottomWidth: getComputedStyle(header).borderBottomWidth,
+        linkFontSize: getComputedStyle(firstLink).fontSize,
+        linkPadding: getComputedStyle(firstLink).padding,
+      };
+    });
+    const tocMarkerAlignment = await page
+      .locator(".article-shell .grid > div > aside nav a")
+      .evaluateAll((anchors) =>
+        anchors.flatMap((anchor) => {
+          const marker = anchor.querySelector("[aria-hidden='true']");
+          const label = anchor.querySelector(".article-table-of-contents-label");
+          if (!marker || !label) return [];
+          return [
+            Math.abs(
+              marker.getBoundingClientRect().top - label.getBoundingClientRect().top,
+            ),
+          ];
+        }),
+      );
+    expect(tocMarkerAlignment.length).toBeGreaterThan(0);
+    expect(Math.max(...tocMarkerAlignment)).toBeLessThanOrEqual(1);
+    expect(tableOfContentsStyles.backgroundColor).toBe("rgb(245, 235, 208)");
+    expect(tableOfContentsStyles.padding).toBe("20px");
+    expect(tableOfContentsStyles.headerBorderBottomWidth).toBe("1px");
+    expect(tableOfContentsStyles.linkFontSize).toBe("12px");
+    expect(tableOfContentsStyles.linkPadding).toBe("4px 8px 4px 20px");
+    const gallery = page.locator("[data-slider]").first();
+    if (await gallery.count()) {
+      await expect(gallery.locator("[data-slider-header]")).toBeVisible();
+      await expect(gallery.locator("[data-slider-counter]")).toHaveText(/^\d{2} \/ \d{2}$/);
+      await expect(gallery.locator("[data-slider-prev]")).toBeVisible();
+      await expect(gallery.locator("[data-slider-next]")).toBeVisible();
+      const slideCount = await gallery.locator(".article-slider-main .splide__slide").count();
+      expect(await gallery.locator("[data-slider-dot]").count()).toBe(slideCount);
+      expect(await gallery.locator(".article-slider-thumbnails .splide__slide").count()).toBeGreaterThan(0);
+      if (slideCount > 1) {
+        await gallery.locator("[data-slider-dot]").nth(1).click();
+        await expect(gallery.locator("[data-slider-counter]")).toHaveText(`02 / ${String(slideCount).padStart(2, "0")}`);
+      }
+    }
+    const coverSrc = await page.locator("article > figure img").getAttribute("src");
+    const duplicatedCoverCount = await page
+      .locator("[data-article-content] img")
+      .evaluateAll((images, src) => images.filter((image) => image.getAttribute("src") === src).length, coverSrc);
+    expect(duplicatedCoverCount).toBe(0);
+    await expect(page.getByText(detailLanguage === "es" ? /lectura: ~/ : /reading_time: ~/)).toBeVisible();
+    await expect(page.locator("footer")).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      page: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
+
+    const sectionsButton = page.getByRole("button", { name: /sections/i });
+    if (await sectionsButton.isVisible()) {
+      await sectionsButton.click();
+      await expect(page.locator("[data-article-table-of-contents-sheet='true']")).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Article table of contents" }).last()).toBeVisible();
+    }
+  }
 });
 
 test("language switcher redirects to spanish home from english routes on desktop", async ({

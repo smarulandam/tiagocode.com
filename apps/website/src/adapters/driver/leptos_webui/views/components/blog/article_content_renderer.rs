@@ -35,11 +35,11 @@ fn ArticleImageBlock(image: Image, #[prop(into)] on_zoom: Callback<()>) -> impl 
 }
 
 #[component]
-pub fn ArticleContentRenderer(content: Vec<ArticleContent>) -> impl IntoView {
+pub fn ArticleContentRenderer(content: Vec<ArticleContent>, language: String) -> impl IntoView {
     let (lightbox, set_lightbox) = signal(None::<LightboxState>);
 
     view! {
-        <div class="article-content mt-7 flex flex-col gap-6 md:mt-8 md:gap-8" data-article-content="true">
+        <div class="article-content mt-6 flex min-w-0 flex-col gap-6 md:mt-8 md:gap-8" data-article-content="true">
             {content
                 .into_iter()
                 .enumerate()
@@ -68,6 +68,7 @@ pub fn ArticleContentRenderer(content: Vec<ArticleContent>) -> impl IntoView {
                                 slider_id=format!("article-slider-{}", index)
                                 thumbnails=thumbnails.clone()
                                 images=images.clone()
+                                language=language.clone()
                                 on_open=move |index| {
                                     set_lightbox
                                         .set(Some(LightboxState::new(gallery_images.clone(), index)));
