@@ -1,11 +1,11 @@
 use voca_rs::strip::strip_tags;
 
 use crate::adapters::driven::drupal_jsonapi::entities::ContentTimelineItemParagraph;
-use crate::adapters::driven::drupal_jsonapi::entities::{ContentField, DocumentField};
+use crate::adapters::driven::drupal_jsonapi::entities::{ContentField, DocumentField, LinkField};
 use crate::adapters::driven::drupal_jsonapi::entities::{ImageField, PortfolioNode};
 use crate::adapters::driven::drupal_jsonapi::mappers::metatags_field_mapper;
 use crate::application::domain::common::{Document, DocumentBuilder, Image, ImageBuilder};
-use crate::application::domain::common::{LinkBuilder, Project, ProjectBuilder};
+use crate::application::domain::common::{Link, LinkBuilder, Project, ProjectBuilder};
 use crate::application::domain::common::{Timeline, TimelineBuilder};
 use crate::application::domain::common::{TimelineItem, TimelineItemBuilder};
 use crate::application::domain::core::{AppError, Result};
@@ -198,6 +198,15 @@ fn document_field_mapper(p: &DocumentField) -> Document {
         .unwrap()
 }
 
+fn link_field_mapper(p: &LinkField) -> Link {
+    LinkBuilder::default()
+        .url(p.uri().to_string().try_into().unwrap())
+        .title(p.title().clone())
+        .options(vec![])
+        .build()
+        .unwrap()
+}
+
 fn timeline_paragraph_mapper(s: &ContentField) -> Timeline {
     if let ContentField::ContentTimelineParagraph(p) = s {
         return TimelineBuilder::default()
@@ -222,6 +231,7 @@ fn timeline_item_paragraph_mapper(s: &ContentTimelineItemParagraph) -> TimelineI
         .date(s.date4human().to_string().try_into().unwrap())
         .title(s.title().to_string().try_into().unwrap())
         .subtitle(s.subtitle().to_string().try_into().unwrap())
+        .link(s.link().as_ref().map(link_field_mapper))
         .text(s.text().clone())
         .build()
         .unwrap()
@@ -229,12 +239,7 @@ fn timeline_item_paragraph_mapper(s: &ContentTimelineItemParagraph) -> TimelineI
 
 fn project_item_paragraph_mapper(s: &ContentField) -> Project {
     if let ContentField::ContentProjectParagraph(p) = s {
-        let link = LinkBuilder::default()
-            .url(p.link().uri().to_string().try_into().unwrap())
-            .title(p.link().title().to_string().try_into().unwrap())
-            .options(vec![])
-            .build()
-            .unwrap();
+        let link = link_field_mapper(p.link());
 
         return ProjectBuilder::default()
             .id(p.id().to_string().try_into().unwrap())
@@ -246,4 +251,46 @@ fn project_item_paragraph_mapper(s: &ContentField) -> Project {
             .unwrap();
     }
     ProjectBuilder::default().build().unwrap()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn maps_optional_timeline_item_link() {
+        let linked_item: ContentTimelineItemParagraph = serde_json::from_value(serde_json::json!({
+            "id": "00000000-0000-0000-0000-000000000001",
+            "date_human_readable": "2020 - Present",
+            "link": {
+                "uri": "https://example.com",
+                "resolvable_uri": "https://example.com",
+                "title": "",
+                "options": []
+            },
+            "subtitle": "Example Company",
+            "text": null,
+            "title": "Example Role"
+        }))
+        .unwrap();
+        let unlinked_item: ContentTimelineItemParagraph =
+            serde_json::from_value(serde_json::json!({
+                "id": "00000000-0000-0000-0000-000000000002",
+                "date_human_readable": "2018 - 2020",
+                "link": null,
+                "subtitle": "Another Example Company",
+                "text": null,
+                "title": "Another Example Role"
+            }))
+            .unwrap();
+
+        let mapped_linked_item = timeline_item_paragraph_mapper(&linked_item);
+        let mapped_unlinked_item = timeline_item_paragraph_mapper(&unlinked_item);
+
+        assert_eq!(
+            mapped_linked_item.link().as_ref().unwrap().url().as_str(),
+            "https://example.com"
+        );
+        assert!(mapped_unlinked_item.link().is_none());
+    }
 }

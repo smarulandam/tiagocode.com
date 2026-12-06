@@ -29,6 +29,16 @@ pub struct MenuItem {
     icon: Option<Image>,
 }
 
+impl MenuItem {
+    pub fn menu_label(&self) -> String {
+        self.title
+            .split_whitespace()
+            .map(str::to_lowercase)
+            .collect::<Vec<_>>()
+            .join("-")
+    }
+}
+
 #[cfg(test)]
 pub mod tests {
     use super::*;
@@ -37,6 +47,21 @@ pub mod tests {
     #[test]
     fn creation_succeeds_when_valid_menu_item() {
         menu_item_fixture(); // the fixture calls the builder methods, so we just ensure that it doesn't panic
+    }
+
+    #[test]
+    fn menu_label_preserves_accents() {
+        let item = MenuItemBuilder::default()
+            .id("00000000-0000-0000-0000-000000000001".try_into().unwrap())
+            .url("https://example.test".try_into().unwrap())
+            .title("Sobre mí".into())
+            .hidden(false)
+            .weight(0)
+            .icon(None)
+            .build()
+            .unwrap();
+
+        assert_eq!(item.menu_label(), "sobre-mí");
     }
 
     #[test]

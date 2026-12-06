@@ -27,7 +27,7 @@ pub fn HomepageSocialSection(items: Vec<MenuItem>) -> impl IntoView {
                             let mark = title.chars().take(2).collect::<String>().to_lowercase();
                             view! { <span class="h-[1.1rem] w-[1.1rem] font-jetbrains text-xs font-semibold leading-[1.1] text-terminal-cyan">{mark}</span> }.into_any()
                         });
-                        let target = if href.starts_with("mailto:") { "_self" } else { "_blank" };
+                        let target = if item.url().is_mailto() { "_self" } else { "_blank" };
                         view! {
                             <a class="group flex min-w-0 flex-col items-start gap-[0.35rem] rounded-md border border-terminal-border bg-terminal-elevated p-3 text-inherit no-underline transition-[border-color,background-color] duration-[140ms] hover:border-terminal-green hover:bg-terminal-surface max-md:p-[0.55rem] max-compact:p-[0.45rem]" href=href target=target rel="noopener noreferrer">
                                 {icon}

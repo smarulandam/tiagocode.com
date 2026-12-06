@@ -25,6 +25,8 @@ pub struct TimelineItem {
     date: RequiredText,
     title: RequiredText,
     subtitle: RequiredText,
+    #[builder(default)]
+    link: Option<Link>,
     text: Option<String>,
 }
 

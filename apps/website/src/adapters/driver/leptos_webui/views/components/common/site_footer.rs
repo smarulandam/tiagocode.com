@@ -14,7 +14,7 @@ pub fn SiteFooter(items: Vec<MenuItem>) -> impl IntoView {
                         {items.into_iter().map(|item| {
                             let href = item.url().to_string();
                             let title = item.title().to_string();
-                            let target = if href.starts_with("mailto:") || !item.url().is_absolute() { "_self" } else { "_blank" };
+                            let target = if item.url().is_mailto() || !item.url().is_absolute() { "_self" } else { "_blank" };
                                 view! { <li><a class="text-inherit no-underline hover:text-terminal-green" href=href target=target rel="noopener noreferrer">{title}</a></li> }
                         }).collect_view()}
                     </ul>

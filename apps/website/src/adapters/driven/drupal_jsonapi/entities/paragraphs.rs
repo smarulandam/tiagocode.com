@@ -56,6 +56,7 @@ pub struct ContentTimelineItemParagraph {
     id: String,
     title: String,
     subtitle: String,
+    link: Option<LinkField>,
     text: Option<String>,
     #[serde(rename = "date_human_readable")]
     date4human: String,

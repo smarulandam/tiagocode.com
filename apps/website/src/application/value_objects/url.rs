@@ -35,6 +35,10 @@ impl Url {
     pub fn is_absolute(&self) -> bool {
         self.0.starts_with("http://") || self.0.starts_with("https://")
     }
+
+    pub fn is_mailto(&self) -> bool {
+        self.0.starts_with("mailto:")
+    }
 }
 
 impl TryFrom<String> for Url {
@@ -119,6 +123,18 @@ mod tests {
     fn display_succeeds_when_formatting_to_string() {
         let url = Url::try_from("https://example.com").unwrap();
         assert_eq!(url.to_string(), "https://example.com");
+    }
+
+    #[test]
+    fn identifies_mailto_urls() {
+        assert!(Url::try_from("mailto:example@example.com")
+            .unwrap()
+            .is_mailto());
+    }
+
+    #[test]
+    fn does_not_identify_http_urls_as_mailto() {
+        assert!(!Url::try_from("https://example.com").unwrap().is_mailto());
     }
 
     #[test]
