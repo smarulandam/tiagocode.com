@@ -7,7 +7,7 @@ _core:
 id: global
 label: Global
 tags:
-  canonical_url: 'https://www.tiagocode.com[node:url:relative]'
+  canonical_url: 'https://www.tiagocode.dev[node:url:relative]'
   robots: 'index, follow'
   shortlink: '[node:url:relative]'
   title: '[current-page:title] | [site:name]'

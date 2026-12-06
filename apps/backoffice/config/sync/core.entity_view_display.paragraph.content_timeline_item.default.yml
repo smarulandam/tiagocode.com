@@ -4,11 +4,13 @@ status: true
 dependencies:
   config:
     - field.field.paragraph.content_timeline_item.field_date_human_readable
+    - field.field.paragraph.content_timeline_item.field_link
     - field.field.paragraph.content_timeline_item.field_subtitle
     - field.field.paragraph.content_timeline_item.field_text
     - field.field.paragraph.content_timeline_item.field_title
     - paragraphs.paragraphs_type.content_timeline_item
   module:
+    - link
     - text
 id: paragraph.content_timeline_item.default
 targetEntityType: paragraph
@@ -22,6 +24,18 @@ content:
       link_to_entity: false
     third_party_settings: {  }
     weight: 2
+    region: content
+  field_link:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 1
     region: content
   field_subtitle:
     type: string

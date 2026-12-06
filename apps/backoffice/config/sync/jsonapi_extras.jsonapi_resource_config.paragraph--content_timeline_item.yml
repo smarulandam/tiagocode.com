@@ -122,6 +122,12 @@ resourceFields:
     publicName: date_human_readable
     enhancer:
       id: ''
+  field_link:
+    disabled: false
+    fieldName: field_link
+    publicName: link
+    enhancer:
+      id: ''
   field_subtitle:
     disabled: false
     fieldName: field_subtitle

@@ -1,0 +1,23 @@
+uuid: dd6e0800-f30d-464c-8b98-8cd96d60f614
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_link
+    - paragraphs.paragraphs_type.content_timeline_item
+  module:
+    - link
+id: paragraph.content_timeline_item.field_link
+field_name: field_link
+entity_type: paragraph
+bundle: content_timeline_item
+label: Link
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 17
+field_type: link
