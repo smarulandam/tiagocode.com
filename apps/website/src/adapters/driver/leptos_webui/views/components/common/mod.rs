@@ -5,6 +5,7 @@ mod language_switcher;
 mod logo;
 mod navbar;
 mod navigation_menu;
+mod page_loading_skeleton;
 mod pill;
 mod raw_html;
 mod section_primitives;
@@ -18,6 +19,7 @@ pub use image_view::ImageView;
 pub use logo::Logo;
 pub use navbar::TerminalNavbar;
 pub use navigation_menu::NavigationMenu;
+pub use page_loading_skeleton::PageLoadingSkeleton;
 pub use pill::Pill;
 pub use raw_html::RawHtml;
 pub use section_primitives::{

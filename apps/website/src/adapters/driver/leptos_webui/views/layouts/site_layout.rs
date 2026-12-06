@@ -5,7 +5,7 @@ use leptos_router::hooks::{use_location, use_params_map};
 
 use crate::adapters::driver::leptos_webui::controllers::layout_controller;
 use crate::adapters::driver::leptos_webui::views::components::common::{
-    SiteFooter, TerminalNavbar,
+    PageLoadingSkeleton, SiteFooter, TerminalNavbar,
 };
 use crate::application::domain::layout::MenuTree;
 use crate::t;
@@ -18,6 +18,8 @@ pub fn SiteLayout() -> impl IntoView {
         .unwrap_or("en".into());
     let layout = OnceResource::new(layout_controller(language.clone()));
     let location = use_location();
+    let is_routing =
+        use_context::<RwSignal<bool>>().expect("routing state must be provided by App");
     let is_homepage =
         Memo::new(move |_| matches!(location.pathname.get().as_str(), "/" | "/en" | "/es"));
     let main_menu_context = RwSignal::new(None::<MenuTree>);
@@ -39,8 +41,20 @@ pub fn SiteLayout() -> impl IntoView {
             }>
                 <header
                     id="header"
-                    class="site-header static top-0 start-0 z-20 w-full border-b border-terminal-border bg-terminal-surface shadow-none transition duration-[160ms] ease-out hover:shadow-none"
+                    class="site-header relative top-0 start-0 z-20 w-full border-b border-terminal-border bg-terminal-surface shadow-none transition duration-[160ms] ease-out hover:shadow-none"
                 >
+                    <div
+                        class=move || if is_routing.get() {
+                            "absolute inset-x-0 top-0 z-10 h-[2.5px]"
+                        } else {
+                            "hidden"
+                        }
+                        aria-hidden="true"
+                    >
+                        <div class="mx-auto h-full w-full max-w-6xl overflow-hidden bg-terminal-border/40">
+                            <div class="route-progress-bar h-full rounded-full bg-terminal-green"></div>
+                        </div>
+                    </div>
                     {move || {
                         layout
                         .get()
@@ -54,6 +68,7 @@ pub fn SiteLayout() -> impl IntoView {
                             view! {
                                 <TerminalNavbar
                                     main_menu=menus.main_menu().clone()
+                                    is_routing=is_routing
                                     page_path=if is_homepage.get() {
                                         "~".to_string()
                                     } else {
@@ -66,14 +81,13 @@ pub fn SiteLayout() -> impl IntoView {
                 </header>
             </Transition>
             <main class="flex-[1_0_auto] bg-terminal-bg text-terminal-text">
-                <div class=move || {
-                    if is_homepage.get() {
-                        "mx-0 min-h-0 w-full max-w-none px-0 py-8 max-md:py-5"
-                    } else {
-                        "container mx-auto max-w-6xl px-6 py-8 max-md:px-4 max-md:py-5"
-                    }
-                }>
-                    <Outlet/>
+                <div class="container mx-auto max-w-6xl px-6 py-8 max-md:px-4 max-md:py-5">
+                    <div class=move || if is_routing.get() { "hidden" } else { "block" }>
+                        <Outlet/>
+                    </div>
+                    <div class=move || if is_routing.get() { "block" } else { "hidden" }>
+                        <PageLoadingSkeleton/>
+                    </div>
                 </div>
             </main>
             <Transition fallback=|| view! { <span></span> }>

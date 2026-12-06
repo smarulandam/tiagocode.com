@@ -7,8 +7,9 @@ use crate::adapters::driver::leptos_webui::controllers::article_detail_controlle
 use crate::adapters::driver::leptos_webui::views::components::blog::ArticleContentRenderer;
 use crate::adapters::driver::leptos_webui::views::components::blog::ArticleContentTable;
 use crate::adapters::driver::leptos_webui::views::components::blog::ArticleHeader;
-use crate::adapters::driver::leptos_webui::views::components::common::UnexpectedError;
-use crate::adapters::driver::leptos_webui::views::components::common::{ImageView, SeoMetaTags};
+use crate::adapters::driver::leptos_webui::views::components::common::{
+    ImageView, PageLoadingSkeleton, SeoMetaTags, UnexpectedError,
+};
 use crate::application::domain::article::Article;
 use crate::t;
 
@@ -23,7 +24,7 @@ pub fn BlogDetailPage() -> impl IntoView {
     let page_data = OnceResource::new(article_detail_controller(language.clone(), slug));
 
     view! {
-        <Suspense fallback=move || { view! { <div>{t!("article_detail:loading")}</div> } }>
+        <Suspense fallback=|| view! { <PageLoadingSkeleton/> }>
             {move || {
                 page_data
                 .get()
@@ -46,7 +47,7 @@ pub fn BlogDetailPage() -> impl IntoView {
                                 <Script src="/assets/plugins/splidejs/js/splide.min.js" />
                             }
                         })}
-                        <div id="top" class="article-shell w-full py-6 md:py-8">
+                        <div id="top" class="article-shell w-full pb-6 md:pb-8">
                             <div class="mb-5 flex items-center justify-between gap-4 font-jetbrains text-xs text-terminal-muted md:mb-6">
                                 <A href=articles_path.clone() attr:class="text-terminal-cyan transition-colors hover:text-terminal-green">
                                     {t!("article_detail:back_to_articles_link")}

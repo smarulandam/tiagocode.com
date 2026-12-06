@@ -27,7 +27,7 @@ pub fn PortfolioSectionRenderer(
     let _cv_document = about.map(|about| about.cv_document().clone());
 
     view! {
-        <div class="flex flex-col gap-8 px-6 mx-auto w-full max-w-6xl font-instrument text-terminal-text max-md:gap-6 max-md:px-4">
+        <div class="flex w-full flex-col gap-8 font-instrument text-terminal-text max-md:gap-6">
             {about
                 .map(|about| {
                     view! {

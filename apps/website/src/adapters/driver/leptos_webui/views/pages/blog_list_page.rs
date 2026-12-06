@@ -4,7 +4,7 @@ use leptos_router::hooks::use_params_map;
 use crate::adapters::driver::leptos_webui::controllers::articles_list_controller;
 use crate::adapters::driver::leptos_webui::views::components::blog::ArticleListSection;
 use crate::adapters::driver::leptos_webui::views::components::common::{
-    SeoMetaTags, UnexpectedError,
+    PageLoadingSkeleton, SeoMetaTags, UnexpectedError,
 };
 
 #[component]
@@ -26,9 +26,7 @@ pub fn BlogListPage() -> impl IntoView {
     );
 
     view! {
-        <Suspense fallback=move || {
-            view! { <div class="bg-smoke"></div> }
-        }>
+        <Suspense fallback=|| view! { <PageLoadingSkeleton/> }>
             {move || {
                 page_data
                     .get()

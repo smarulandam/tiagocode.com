@@ -13,9 +13,12 @@ use crate::t;
 pub fn App() -> impl IntoView {
     // Provides context that manages stylesheets, titles, meta tags, etc.
     provide_meta_context();
+    let is_routing = RwSignal::new(false);
+    provide_context(is_routing);
+    let set_is_routing = SignalSetter::map(move |is_pending| is_routing.set(is_pending));
 
     view! {
-        <Router>
+        <Router set_is_routing=set_is_routing>
             <Routes fallback=move || t!("home:not_found_fallback")>
                 <ParentRoute path=path!("") view=SiteLayout>
                     <Route path=path!("/portfolio/santiago-marulanda") view=|| view! { <Redirect path="/" /> } />

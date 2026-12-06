@@ -2,8 +2,9 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_params_map;
 
 use crate::adapters::driver::leptos_webui::controllers::portfolio_detail_controller;
-use crate::adapters::driver::leptos_webui::views::components::common::SeoMetaTags;
-use crate::adapters::driver::leptos_webui::views::components::common::UnexpectedError;
+use crate::adapters::driver::leptos_webui::views::components::common::{
+    PageLoadingSkeleton, SeoMetaTags, UnexpectedError,
+};
 use crate::adapters::driver::leptos_webui::views::components::portfolio::PortfolioSectionRenderer;
 use crate::application::domain::layout::MenuTree;
 
@@ -21,9 +22,7 @@ pub fn PortfolioPage() -> impl IntoView {
     let social_menu = use_context::<RwSignal<Option<MenuTree>>>();
 
     view! {
-        <Suspense fallback=move || {
-            view! { <div class="bg-smoke"></div> }
-        }>
+        <Suspense fallback=PageLoadingSkeleton>
             {move || {
                 page_data
                     .get()

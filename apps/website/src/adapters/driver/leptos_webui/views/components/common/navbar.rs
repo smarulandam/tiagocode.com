@@ -1,13 +1,19 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_location;
 
 use super::language_switcher::LanguageSwitcher;
 use crate::application::domain::layout::MenuTree;
 use crate::t;
 
 #[component]
-pub fn TerminalNavbar(main_menu: MenuTree, page_path: String) -> impl IntoView {
+pub fn TerminalNavbar(
+    main_menu: MenuTree,
+    is_routing: RwSignal<bool>,
+    page_path: String,
+) -> impl IntoView {
     let menu_items = main_menu.items();
+    let pathname = use_location().pathname;
     let home_url = menu_items
         .first()
         .map(|item| item.url().to_string())
@@ -24,6 +30,26 @@ pub fn TerminalNavbar(main_menu: MenuTree, page_path: String) -> impl IntoView {
                     " Santiago Marulanda "
                     <span class="font-normal text-terminal-muted">{page_path}</span>
                 </A>
+                <span
+                    class=move || {
+                        if is_routing.get() {
+                            "inline-flex shrink-0 items-center gap-1.5 rounded bg-terminal-green-dim px-2 py-1 font-jetbrains text-[11px] font-medium text-terminal-green"
+                        } else {
+                            "hidden"
+                        }
+                    }
+                    role="status"
+                    aria-live="polite"
+                    aria-label=t!("article_detail:loading")
+                >
+                    <span
+                        class="inline-block w-3 h-3 rounded-full border-2 route-loading-spinner border-terminal-green/30 border-t-terminal-green"
+                        aria-hidden="true"
+                    ></span>
+                    <span class="hidden sm:inline-block max-w-[32ch] truncate max-md:hidden">
+                        {move || format!("cd /{}", pathname.get().trim_start_matches('/'))}
+                    </span>
+                </span>
                 <div class="flex items-center gap-[0.35rem] max-md:w-full max-md:justify-between max-md:gap-[0.15rem]">
                     <ul
                         class="flex items-center p-0 m-0 list-none gap-[0.3rem] max-md:flex-wrap max-md:gap-[0.05rem]"
@@ -31,58 +57,34 @@ pub fn TerminalNavbar(main_menu: MenuTree, page_path: String) -> impl IntoView {
                     >
                         {menu_items
                             .iter()
-                            .take(2)
                             .map(|item| {
                                 let href = item.url().to_string();
                                 let label = format!("./{}", item.menu_label());
-                                let target = if item.url().is_mailto() || !item.url().is_absolute() {
-                                    "_self"
-                                } else {
-                                    "_blank"
-                                };
+                                let is_internal = !item.url().is_mailto() && !item.url().is_absolute();
+                                let target = if item.url().is_mailto() || is_internal { "_self" } else { "_blank" };
+                                let class = "inline-flex items-center text-xs font-medium whitespace-nowrap rounded border border-transparent min-h-8 px-[0.65rem] py-[0.35rem] font-jetbrains leading-[1.2] text-terminal-muted transition-[color,background-color,border-color] duration-[140ms] max-md:min-h-[1.8rem] max-md:px-[0.4rem] hover:border-terminal-border hover:bg-terminal-elevated hover:text-terminal-green";
                                 view! {
                                     <li>
-                                        <a
-                                            class="inline-flex items-center text-xs font-medium whitespace-nowrap rounded border border-transparent min-h-8 px-[0.65rem] py-[0.35rem] font-jetbrains leading-[1.2] text-terminal-muted transition-[color,background-color,border-color] duration-[140ms] max-md:min-h-[1.8rem] max-md:px-[0.4rem] hover:border-terminal-border hover:bg-terminal-elevated hover:text-terminal-green"
-                                            href=href
-                                            target=target
-                                            rel="noopener noreferrer"
-                                        >
-                                            {label}
-                                        </a>
+                                        {if is_internal {
+                                            view! {
+                                                <A attr:class=class href=href>
+                                                    {label}
+                                                </A>
+                                            }
+                                                .into_any()
+                                        } else {
+                                            view! {
+                                                <a class=class href=href target=target rel="noopener noreferrer">
+                                                    {label}
+                                                </a>
+                                            }
+                                                .into_any()
+                                        }}
                                     </li>
                                 }
                             })
                             .collect_view()}
                     </ul>
-                    {menu_items
-                        .iter()
-                        .skip(2)
-                        .enumerate()
-                        .map(|(index, item)| {
-                            let href = item.url().to_string();
-                            let label = format!("./{}", item.menu_label());
-                            let target = if item.url().is_mailto() || !item.url().is_absolute() {
-                                "_self"
-                            } else {
-                                "_blank"
-                            };
-                            view! {
-                                <a
-                                    class=if index == 0 {
-                                        "inline-flex min-h-8 items-center whitespace-nowrap rounded border border-transparent px-[0.65rem] py-[0.35rem] font-jetbrains text-xs font-medium leading-[1.2] text-terminal-muted transition-[color,background-color,border-color] duration-[140ms] hover:border-terminal-border hover:bg-terminal-elevated hover:text-terminal-green max-md:min-h-[1.8rem] max-md:px-[0.4rem]"
-                                    } else {
-                                        "inline-flex min-h-8 items-center whitespace-nowrap rounded border border-terminal-green/30 bg-terminal-green-dim px-[0.65rem] py-[0.35rem] font-jetbrains text-xs font-medium leading-[1.2] text-terminal-green transition-[color,background-color,border-color] duration-[140ms] hover:bg-terminal-green hover:text-terminal-bg max-md:min-h-[1.8rem] max-md:px-[0.4rem]"
-                                    }
-                                    href=href
-                                    target=target
-                                    rel="noopener noreferrer"
-                                >
-                                    {label}
-                                </a>
-                            }
-                        })
-                        .collect_view()}
                     <div class="flex gap-2 items-center">
                         <LanguageSwitcher />
                     </div>
