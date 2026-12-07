@@ -67,6 +67,14 @@ pub struct MetaTags {
     og_title: RequiredText,
     og_description: RequiredText,
     og_image: Url,
+    og_locale: String,
+    #[builder(default)]
+    og_image_width: Option<u32>,
+    #[builder(default)]
+    og_image_height: Option<u32>,
+    #[builder(default)]
+    og_image_alt: Option<String>,
+    structured_data: String,
     og_url: Url,
     twitter_card: RequiredText,
     twitter_title: RequiredText,
@@ -293,6 +301,10 @@ pub mod tests {
             .og_title("Example Open Graph Title".try_into().unwrap())
             .og_description("Example Open Graph Description".try_into().unwrap())
             .og_image("https://example.com/image.png".try_into().unwrap())
+            .og_locale("en_US".to_owned())
+            .structured_data(
+                r#"{"@context":"https://schema.org","@type":"WebPage","name":"Example Title","description":"Example description","url":"https://example.com"}"#.to_owned(),
+            )
             .og_url("https://example.com/page".try_into().unwrap())
             .twitter_card("summary_large_image".try_into().unwrap())
             .twitter_title("Example Twitter Title".try_into().unwrap())

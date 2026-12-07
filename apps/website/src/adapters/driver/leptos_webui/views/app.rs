@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use leptos_meta::provide_meta_context;
+use leptos_meta::{provide_meta_context, Link, Meta};
 use leptos_router::components::{ParentRoute, Redirect, Route, Router, Routes};
 use leptos_router::{path, SsrMode, WildcardSegment};
 
@@ -18,6 +18,8 @@ pub fn App() -> impl IntoView {
     let set_is_routing = SignalSetter::map(move |is_pending| is_routing.set(is_pending));
 
     view! {
+        <Link rel="icon" href="/favicon.ico" />
+        <Meta name="theme-color" content="#fdf6e3" />
         <Router set_is_routing=set_is_routing>
             <Routes fallback=move || t!("home:not_found_fallback")>
                 <ParentRoute path=path!("") view=SiteLayout>
