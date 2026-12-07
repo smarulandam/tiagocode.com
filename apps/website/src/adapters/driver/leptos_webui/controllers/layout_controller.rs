@@ -2,9 +2,10 @@ use leptos::prelude::ServerFnError;
 use leptos::prelude::*;
 
 use crate::application::domain::layout::Layout;
+use crate::i18n::Locale;
 
 #[server]
-pub async fn layout_controller(language: String) -> Result<Layout, ServerFnError> {
+pub async fn layout_controller(locale: Locale) -> Result<Layout, ServerFnError> {
     use actix_web::web::Data;
     use leptos::logging::error;
     use leptos_actix::extract;
@@ -27,13 +28,10 @@ pub async fn layout_controller(language: String) -> Result<Layout, ServerFnError
     let repository = LayoutRepository::new(http_client.clone(), cache_client.clone());
     let layout_service = GetLayoutUseCase::new(Box::new(repository));
 
-    let layout = layout_service
-        .execute(language.as_str())
-        .await
-        .map_err(|e| {
-            error!("{}", e.to_string());
-            ServerFnError::<AppError>::ServerError(e.to_string())
-        })?;
+    let layout = layout_service.execute(locale.code()).await.map_err(|e| {
+        error!("{}", e.to_string());
+        ServerFnError::<AppError>::ServerError(e.to_string())
+    })?;
 
     Ok(layout)
 }

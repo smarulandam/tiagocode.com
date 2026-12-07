@@ -1,22 +1,19 @@
 use leptos::either::Either;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
-use leptos_router::hooks::{use_location, use_params_map};
+use leptos_router::hooks::use_location;
 
 use crate::adapters::driver::leptos_webui::controllers::layout_controller;
 use crate::adapters::driver::leptos_webui::views::components::common::{
     PageLoadingSkeleton, SiteFooter, TerminalNavbar,
 };
 use crate::application::domain::layout::MenuTree;
+use crate::i18n::Locale;
 use crate::t;
 
 #[component]
-pub fn SiteLayout() -> impl IntoView {
-    let language = use_params_map()
-        .get_untracked()
-        .get("lang")
-        .unwrap_or("en".into());
-    let layout = OnceResource::new(layout_controller(language.clone()));
+pub fn SiteLayout(locale: Locale) -> impl IntoView {
+    let layout = OnceResource::new(layout_controller(locale));
     let location = use_location();
     let is_routing =
         use_context::<RwSignal<bool>>().expect("routing state must be provided by App");
@@ -25,7 +22,7 @@ pub fn SiteLayout() -> impl IntoView {
     let main_menu_context = RwSignal::new(None::<MenuTree>);
     let social_menu_context = RwSignal::new(None::<MenuTree>);
 
-    provide_context(crate::i18n::Locale::from_code(&language));
+    provide_context(locale);
     provide_context(main_menu_context);
     provide_context(social_menu_context);
 
@@ -72,7 +69,7 @@ pub fn SiteLayout() -> impl IntoView {
                                     page_path=if is_homepage.get() {
                                         "~".to_string()
                                     } else {
-                                        format!("~/{}", t!("home:articles_dir"))
+                                        format!("~/{}", t!("routes:articles_segment"))
                                     }
                                 />
                             }.into_any()

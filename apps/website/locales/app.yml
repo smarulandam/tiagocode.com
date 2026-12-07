@@ -164,7 +164,7 @@ _version: 2
 "home:articles_file":
   en: "articles.md"
   es: "artículos.md"
-"home:articles_dir":
+"routes:articles_segment":
   en: "articles"
   es: "articulos"
 "home:resume_file":

@@ -3,11 +3,12 @@ use leptos::prelude::*;
 
 use crate::application::domain::article::{Article, Category};
 use crate::application::domain::page::Page;
+use crate::i18n::Locale;
+use crate::t;
 
 #[server]
 pub async fn articles_list_controller(
-    language: String,
-    slug: String,
+    locale: Locale,
     category: Option<String>,
 ) -> Result<(Page, Vec<Category>, Vec<Article>), ServerFnError> {
     use actix_web::web::Data;
@@ -24,6 +25,8 @@ pub async fn articles_list_controller(
     use crate::helpers::Cache;
     #[cfg(feature = "ssr")]
     use crate::helpers::Http;
+
+    let slug = format!("/{}", t!("routes:articles_segment", locale = locale.code()));
 
     let http_client: Data<Http> = extract().await?;
     let http_client = http_client.get_ref();
@@ -42,7 +45,7 @@ pub async fn articles_list_controller(
     );
 
     let result = use_case
-        .execute(language.as_str(), slug.as_str(), category)
+        .execute(locale.code(), slug.as_str(), category)
         .await
         .map_err(|e| {
             error!("{}", e.to_string());
@@ -54,7 +57,7 @@ pub async fn articles_list_controller(
 
 #[server]
 pub async fn article_detail_controller(
-    language: String,
+    locale: Locale,
     slug: String,
 ) -> Result<Article, ServerFnError> {
     use actix_web::web::Data;
@@ -80,7 +83,7 @@ pub async fn article_detail_controller(
     let use_case = ShowArticleDetailUseCase::new(Box::new(article_repository));
 
     let result = use_case
-        .execute(language.as_str(), slug.as_str())
+        .execute(locale.code(), slug.as_str())
         .await
         .map_err(|e| {
             error!("{}", e.to_string());

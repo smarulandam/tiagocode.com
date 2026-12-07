@@ -2,12 +2,10 @@ use leptos::prelude::ServerFnError;
 use leptos::prelude::*;
 
 use crate::application::domain::portfolio::Portfolio;
+use crate::i18n::Locale;
 
 #[server]
-pub async fn portfolio_detail_controller(
-    language: String,
-    slug: String,
-) -> Result<Portfolio, ServerFnError> {
+pub async fn portfolio_detail_controller(locale: Locale) -> Result<Portfolio, ServerFnError> {
     use actix_web::web::Data;
     use leptos::logging::error;
     use leptos_actix::extract;
@@ -21,6 +19,8 @@ pub async fn portfolio_detail_controller(
     use crate::helpers::Cache;
     #[cfg(feature = "ssr")]
     use crate::helpers::Http;
+
+    let slug = format!("/{}", locale.code());
 
     let http_client: Data<Http> = extract().await?;
     let http_client = http_client.get_ref();
@@ -37,7 +37,7 @@ pub async fn portfolio_detail_controller(
     );
 
     let portfolio = portfolio_service
-        .execute(language.as_str(), slug.as_str())
+        .execute(locale.code(), slug.as_str())
         .await
         .map_err(|e| {
             error!("{}", e.to_string());

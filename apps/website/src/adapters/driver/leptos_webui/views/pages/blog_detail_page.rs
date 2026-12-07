@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::{Script, Stylesheet};
 use leptos_router::components::A;
-use leptos_router::hooks::{use_location, use_params_map};
+use leptos_router::hooks::use_location;
 
 use crate::adapters::driver::leptos_webui::controllers::article_detail_controller;
 use crate::adapters::driver::leptos_webui::views::components::blog::ArticleContentRenderer;
@@ -11,17 +11,15 @@ use crate::adapters::driver::leptos_webui::views::components::common::{
     ImageView, PageLoadingSkeleton, SeoMetaTags, UnexpectedError,
 };
 use crate::application::domain::article::Article;
+use crate::i18n::Locale;
 use crate::t;
 
 #[component]
 pub fn BlogDetailPage() -> impl IntoView {
-    let language = use_params_map()
-        .get_untracked()
-        .get("lang")
-        .unwrap_or("en".into());
+    let locale = use_context::<Locale>().expect("locale must be provided by SiteLayout");
     let slug = use_location().pathname.read_untracked().to_string();
 
-    let page_data = OnceResource::new(article_detail_controller(language.clone(), slug));
+    let page_data = OnceResource::new(article_detail_controller(locale, slug));
 
     view! {
         <Suspense fallback=|| view! { <PageLoadingSkeleton/> }>

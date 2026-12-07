@@ -6,23 +6,16 @@ use crate::adapters::driver::leptos_webui::views::components::blog::ArticleListS
 use crate::adapters::driver::leptos_webui::views::components::common::{
     PageLoadingSkeleton, SeoMetaTags, UnexpectedError,
 };
+use crate::i18n::Locale;
 
 #[component]
 pub fn BlogListPage() -> impl IntoView {
     let route_params = use_params_map();
+    let locale = use_context::<Locale>().expect("locale must be provided by SiteLayout");
 
     let page_data = Resource::new(
-        move || {
-            let route_params = route_params.get();
-            (
-                route_params.get("lang").unwrap_or("en".into()),
-                route_params.get("page").unwrap_or("articles".into()),
-                route_params.get("category"),
-            )
-        },
-        |(language, slug, category)| {
-            articles_list_controller(language, format!("/{slug}"), category)
-        },
+        move || route_params.get().get("category"),
+        move |category| articles_list_controller(locale, category),
     );
 
     view! {

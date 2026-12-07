@@ -7,6 +7,7 @@ use crate::adapters::driver::leptos_webui::views::layouts::SiteLayout;
 use crate::adapters::driver::leptos_webui::views::pages::{
     BlogDetailPage, BlogListPage, NotFoundPage, PortfolioPage,
 };
+use crate::i18n::Locale;
 use crate::t;
 
 #[component]
@@ -22,17 +23,22 @@ pub fn App() -> impl IntoView {
         <Meta name="theme-color" content="#fdf6e3" />
         <Router set_is_routing=set_is_routing>
             <Routes fallback=move || t!("home:not_found_fallback")>
-                <ParentRoute path=path!("") view=SiteLayout>
-                    <Route path=path!("/portfolio/santiago-marulanda") view=|| view! { <Redirect path="/" /> } />
-                    <Route path=path!("es/portafolio/santiago-marulanda") view=|| view! { <Redirect path="/es" /> } />
+                <ParentRoute path=path!("es") view=|| view! { <SiteLayout locale=Locale::Spanish/> }>
+                    <Route path=path!("portafolio/santiago-marulanda") view=|| view! { <Redirect path="/es" /> } />
                     <Route ssr=SsrMode::Async path=path!("") view=PortfolioPage />
+                    <Route ssr=SsrMode::Async path=path!("articulos") view=BlogListPage/>
+                    <Route ssr=SsrMode::Async path=path!("articulos/:category") view=BlogListPage/>
+                    <Route ssr=SsrMode::Async path=path!("articulos/:category/:slug") view=BlogDetailPage/>
+                    <Route path=WildcardSegment("any") view=NotFoundPage/>
+                </ParentRoute>
+                <ParentRoute path=path!("") view=|| view! { <SiteLayout locale=Locale::English/> }>
+                    <Route path=path!("portfolio/santiago-marulanda") view=|| view! { <Redirect path="/" /> } />
+                    <Route ssr=SsrMode::Async path=path!("") view=PortfolioPage />
+                    <Route ssr=SsrMode::Async path=path!("en") view=PortfolioPage />
                     <Route ssr=SsrMode::Async path=path!("articles") view=BlogListPage/>
                     <Route ssr=SsrMode::Async path=path!("articles/:category") view=BlogListPage/>
                     <Route ssr=SsrMode::Async path=path!("articles/:category/:slug") view=BlogDetailPage/>
-                    <Route ssr=SsrMode::Async path=path!(":lang") view=PortfolioPage />
-                    <Route ssr=SsrMode::Async path=path!(":lang/:page") view=BlogListPage/>
-                    <Route ssr=SsrMode::Async path=path!(":lang/articulos/:category") view=BlogListPage/>
-                    <Route ssr=SsrMode::Async path=path!(":lang/articulos/:category/:slug") view=BlogDetailPage/>
+                    <Route ssr=SsrMode::Async path=path!("en/articles") view=BlogListPage/>
                     <Route path=WildcardSegment("any") view=NotFoundPage/>
                 </ParentRoute>
             </Routes>

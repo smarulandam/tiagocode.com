@@ -1,6 +1,7 @@
 use leptos::prelude::expect_context;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Locale {
     English,
     Spanish,
@@ -29,6 +30,12 @@ pub fn current_locale() -> &'static str {
 
 #[macro_export]
 macro_rules! t {
+    ($key:literal, locale = $locale:expr) => {
+        ::rust_i18n::t!($key, locale = $locale)
+    };
+    ($key:literal, locale = $locale:expr, $($args:tt)+) => {
+        ::rust_i18n::t!($key, locale = $locale, $($args)+)
+    };
     ($key:literal) => {
         ::rust_i18n::t!($key, locale = $crate::i18n::current_locale())
     };
@@ -57,6 +64,11 @@ mod tests {
         assert_eq!(Locale::from_code("es"), Locale::Spanish);
         assert_eq!(Locale::from_code("en"), Locale::English);
         assert_eq!(Locale::from_code("unknown"), Locale::English);
+    }
+
+    #[test]
+    fn translates_with_an_explicit_locale_without_context() {
+        assert_eq!(crate::t!("routes:articles_segment", locale = "es"), "articulos");
     }
 
     #[test]
@@ -151,7 +163,7 @@ mod tests {
             "Tiagocode Logo",
             "Logotipo de Tiagocode"
         );
-        assert_translation!("home:articles_dir", "articles", "articulos");
+        assert_translation!("routes:articles_segment", "articles", "articulos");
         assert_translation!(
             "home:error_title",
             "Oops! Something went wrong",

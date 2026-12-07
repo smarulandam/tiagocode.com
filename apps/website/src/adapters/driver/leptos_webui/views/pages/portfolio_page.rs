@@ -1,24 +1,17 @@
-use leptos::prelude::*;
-use leptos_router::hooks::use_params_map;
-
 use crate::adapters::driver::leptos_webui::controllers::portfolio_detail_controller;
 use crate::adapters::driver::leptos_webui::views::components::common::{
     PageLoadingSkeleton, SeoMetaTags, UnexpectedError,
 };
 use crate::adapters::driver::leptos_webui::views::components::portfolio::PortfolioSectionRenderer;
 use crate::application::domain::layout::MenuTree;
+use crate::i18n::Locale;
+use leptos::prelude::*;
 
 #[component]
 pub fn PortfolioPage() -> impl IntoView {
-    let language = use_params_map()
-        .get_untracked()
-        .get("lang")
-        .unwrap_or("en".into());
+    let locale = use_context::<Locale>().expect("locale must be provided by SiteLayout");
 
-    let page_data = OnceResource::new(portfolio_detail_controller(
-        language.clone(),
-        format!("/{language}"),
-    ));
+    let page_data = OnceResource::new(portfolio_detail_controller(locale));
     let social_menu = use_context::<RwSignal<Option<MenuTree>>>();
 
     view! {
