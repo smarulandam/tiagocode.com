@@ -8,8 +8,8 @@ on:
       - "ops/base_images/php-8.4/**"
 
 concurrency:
-  group: php-base-image-publish-${{ github.ref }}
-  cancel-in-progress: true
+  group: php-base-backoffice-image-publish
+  queue: max
 
 permissions:
   contents: read

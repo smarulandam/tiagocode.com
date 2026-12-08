@@ -14,8 +14,8 @@ on:
       - "apps/backoffice/**"
 
 concurrency:
-  group: backoffice-image-publish-${{ github.ref }}
-  cancel-in-progress: true
+  group: php-base-backoffice-image-publish
+  queue: max
 
 permissions:
   contents: read

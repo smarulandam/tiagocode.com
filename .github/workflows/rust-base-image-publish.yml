@@ -14,8 +14,8 @@ on:
       - "ops/base_images/rust-nightly/**"
 
 concurrency:
-  group: rust-base-image-publish-${{ github.ref }}
-  cancel-in-progress: true
+  group: rust-base-website-image-publish
+  queue: max
 
 permissions:
   contents: read
