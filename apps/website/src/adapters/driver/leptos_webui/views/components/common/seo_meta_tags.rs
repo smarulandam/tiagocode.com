@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use leptos_meta::{Link, Meta, Title};
+use leptos_meta::{Link, Meta, Script, Title};
 
 use crate::application::domain::common::MetaTags as PageMetaTags;
 
@@ -39,6 +39,6 @@ pub fn SeoMetaTags(metatags: PageMetaTags) -> impl IntoView {
         <Meta name="twitter:title" content=metatags.twitter_title().to_string() />
         <Meta name="twitter:description" content=metatags.twitter_description().to_string() />
         <Meta name="twitter:image" content=metatags.twitter_image().to_string() />
-        <script type="application/ld+json" inner_html=metatags.structured_data().clone()></script>
+        <Script type_="application/ld+json">{metatags.structured_data().clone()}</Script>
     }
 }
