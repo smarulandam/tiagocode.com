@@ -113,9 +113,6 @@ _version: 2
 "article_detail:image":
   en: "Image"
   es: "Imagen"
-"article_detail:gallery_eyebrow":
-  en: " gallery"
-  es: " galería"
 "article_detail:gallery_title":
   en: "Article gallery"
   es: "Galería del artículo"

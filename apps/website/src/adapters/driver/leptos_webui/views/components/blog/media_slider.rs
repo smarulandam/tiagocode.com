@@ -21,7 +21,8 @@ pub fn ArticleMediaSlider(
 
     view! {
         <section
-            class="article-media flex min-w-0 flex-col gap-4"
+            aria-label=t!("article_detail:gallery_title")
+            class="flex flex-col gap-4 min-w-0 article-media"
             data-slider=slider_id.clone()
             data-slider-image-fallback=t!("article_detail:image")
             data-slider-i18n-prev=t!("article_detail:previous_slide")
@@ -37,17 +38,16 @@ pub fn ArticleMediaSlider(
             data-slider-i18n-select=t!("article_detail:select_slide")
             data-slider-i18n-slide-label=t!("article_detail:slide_label", current = "%s", total = "%s")
         >
-            <header data-slider-header class="flex items-end justify-between gap-4 border-b border-terminal-border pb-2">
-                <div class="flex min-w-0 flex-col gap-0.5">
-                        <span class="font-jetbrains text-xs font-semibold text-terminal-green">
-                            <span class="text-terminal-amber">"##"</span>
-                            {t!("article_detail:gallery_eyebrow")}
-                    </span>
-                    <h2 class="truncate font-instrument text-2xl font-bold tracking-tight text-terminal-text">
+            <header
+                data-slider-header
+                class="flex gap-4 justify-between items-center pb-2 border-b border-terminal-border"
+            >
+                <div class="flex items-center min-w-0">
+                    <small class="text-sm font-medium truncate font-jetbrains text-terminal-green">
                         {t!("article_detail:gallery_title")}
-                    </h2>
+                    </small>
                 </div>
-                <span data-slider-counter class="shrink-0 font-jetbrains text-xs tabular-nums text-terminal-cyan">
+                <span data-slider-counter class="text-xs tabular-nums shrink-0 font-jetbrains text-terminal-cyan">
                     {initial_counter}
                 </span>
             </header>
@@ -62,18 +62,18 @@ pub fn ArticleMediaSlider(
                                     .enumerate()
                                     .map(|(index, image)| {
                                         view! {
-                                            <li class="splide__slide opacity-60 [&.is-active]:opacity-100">
+                                            <li class="opacity-60 splide__slide [&.is-active]:opacity-100">
                                                 <div class="relative aspect-video bg-terminal-elevated">
                                                     <button
                                                         type="button"
-                                                        class="absolute right-3 top-3 z-10 rounded-md border border-terminal-border bg-terminal-bg/95 px-3 py-1.5 font-jetbrains text-xs font-medium text-terminal-green shadow-sm transition-colors hover:border-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
+                                                        class="absolute top-3 right-3 z-10 py-1.5 px-3 text-xs font-medium rounded-md border shadow-sm transition-colors focus-visible:ring-2 focus-visible:outline-none border-terminal-border bg-terminal-bg/95 font-jetbrains text-terminal-green hover:border-terminal-green focus-visible:ring-terminal-cyan"
                                                         on:click=move |_| on_open.run(index)
                                                     >
-                                                {t!("article_detail:zoom")}
+                                                        {t!("article_detail:zoom")}
                                                     </button>
                                                     <ImageView
                                                         image=image.clone()
-                                                        class="h-full w-full object-cover"
+                                                        class="object-cover w-full h-full"
                                                         with_wrapper=false
                                                         loading=Some("lazy")
                                                         decoding=Some("async")
@@ -87,12 +87,12 @@ pub fn ArticleMediaSlider(
                         </div>
                     </div>
 
-                    <div class="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center justify-between px-3">
+                    <div class="flex absolute inset-y-0 right-0 left-0 justify-between items-center px-3 pointer-events-none">
                         <button
                             type="button"
                             data-slider-prev
                             aria-label=t!("article_detail:previous_slide")
-                            class="pointer-events-auto flex size-9 items-center justify-center rounded-md border border-terminal-border bg-terminal-bg text-sm font-bold text-terminal-text shadow-sm transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
+                            class="flex justify-center items-center text-sm font-bold rounded-md border shadow-sm transition-colors pointer-events-auto focus-visible:ring-2 focus-visible:outline-none size-9 border-terminal-border bg-terminal-bg text-terminal-text hover:border-terminal-green hover:text-terminal-green focus-visible:ring-terminal-cyan"
                         >
                             "‹"
                         </button>
@@ -100,18 +100,23 @@ pub fn ArticleMediaSlider(
                             type="button"
                             data-slider-next
                             aria-label=t!("article_detail:next_slide")
-                            class="pointer-events-auto flex size-9 items-center justify-center rounded-md border border-terminal-border bg-terminal-bg text-sm font-bold text-terminal-text shadow-sm transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-cyan"
+                            class="flex justify-center items-center text-sm font-bold rounded-md border shadow-sm transition-colors pointer-events-auto focus-visible:ring-2 focus-visible:outline-none size-9 border-terminal-border bg-terminal-bg text-terminal-text hover:border-terminal-green hover:text-terminal-green focus-visible:ring-terminal-cyan"
                         >
                             "›"
                         </button>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-4 border-t border-terminal-border px-4 py-3">
-                    <span data-slider-caption class="min-w-0 truncate font-instrument text-xs text-terminal-muted">
+                <div class="flex gap-4 justify-between items-center py-3 px-4 border-t border-terminal-border">
+                    <span data-slider-caption class="min-w-0 text-xs truncate font-instrument text-terminal-muted">
                         {initial_caption}
                     </span>
-                    <div data-slider-dots role="group" aria-label=t!("article_detail:slide_selector") class="flex shrink-0 items-center gap-1.5">
+                    <div
+                        data-slider-dots
+                        role="group"
+                        aria-label=t!("article_detail:slide_selector")
+                        class="flex gap-1.5 items-center shrink-0"
+                    >
                         {(0..total_slides)
                             .map(|index| {
                                 view! {
@@ -131,7 +136,10 @@ pub fn ArticleMediaSlider(
                     </div>
                 </div>
 
-                <div class="splide article-slider-thumbnails border-t border-terminal-border bg-terminal-elevated/50 px-4 py-2.5" id=format!("thumbnail-slider-{}", slider_id)>
+                <div
+                    class="py-2.5 px-4 border-t splide article-slider-thumbnails border-terminal-border bg-terminal-elevated/50"
+                    id=format!("thumbnail-slider-{}", slider_id)
+                >
                     <div class="splide__track">
                         <ul class="splide__list">
                             {thumbnails
@@ -141,7 +149,7 @@ pub fn ArticleMediaSlider(
                                         <li class="splide__slide">
                                             <ImageView
                                                 image=image
-                                                class="h-14 w-full object-cover"
+                                                class="object-cover w-full h-14"
                                                 with_wrapper=false
                                                 loading=Some("lazy")
                                                 decoding=Some("async")
