@@ -166,8 +166,8 @@ mod tests {
         assert_translation!("routes:articles_segment", "articles", "articulos");
         assert_translation!(
             "home:error_title",
-            "Oops! Something went wrong",
-            "¡Vaya! Se produjo un error"
+            "Something went wrong",
+            "Ocurrió un error"
         );
         assert_translation!(
             "home:error_description",
@@ -177,13 +177,13 @@ mod tests {
         assert_translation!("home:home_link", "Go Home", "Ir al inicio");
         assert_translation!(
             "home:not_found_title",
-            "Oops! Page Not Found",
-            "¡Vaya! Página no encontrada"
+            "Page not found",
+            "Página no encontrada"
         );
         assert_translation!(
             "home:not_found_description",
-            "The page you're looking for doesn't exist or has been moved.",
-            "La página que buscas no existe o se ha movido."
+            "The route you requested doesn't exist or was moved to another path.",
+            "La ruta que solicitaste no existe o se movió a otra ubicación."
         );
         assert_translation!(
             "home:not_found_fallback",

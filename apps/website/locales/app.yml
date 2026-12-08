@@ -225,8 +225,8 @@ _version: 2
   en: "Tiagocode Logo"
   es: "Logotipo de Tiagocode"
 "home:error_title":
-  en: "Oops! Something went wrong"
-  es: "¡Vaya! Se produjo un error"
+  en: "Something went wrong"
+  es: "Ocurrió un error"
 "home:error_description":
   en: "An unexpected error occurred. Please try again later or go back to the homepage."
   es: "Ocurrió un error inesperado. Inténtalo de nuevo más tarde o vuelve a la página de inicio."
@@ -234,11 +234,11 @@ _version: 2
   en: "Go Home"
   es: "Ir al inicio"
 "home:not_found_title":
-  en: "Oops! Page Not Found"
-  es: "¡Vaya! Página no encontrada"
+  en: "Page not found"
+  es: "Página no encontrada"
 "home:not_found_description":
-  en: "The page you're looking for doesn't exist or has been moved."
-  es: "La página que buscas no existe o se ha movido."
+  en: "The route you requested doesn't exist or was moved to another path."
+  es: "La ruta que solicitaste no existe o se movió a otra ubicación."
 "home:not_found_fallback":
   en: "Page not found."
   es: "Página no encontrada."

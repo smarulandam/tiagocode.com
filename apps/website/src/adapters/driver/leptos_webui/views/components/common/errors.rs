@@ -1,56 +1,97 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_location;
 
+use crate::i18n::Locale;
 use crate::t;
 
 #[component]
-pub fn UnexpectedError() -> impl IntoView {
+fn TerminalErrorContent(
+    status: &'static str,
+    code: &'static str,
+    command: String,
+    title: String,
+    description: String,
+    home_url: String,
+    articles_url: String,
+    articles_command: String,
+) -> impl IntoView {
     view! {
-        <div class="flex flex-col items-center justify-center p-6 text-center text-gray-800 rounded-lg max-w-md mx-auto">
-            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 256 256" xml:space="preserve">
-                <g transform="translate(1.4 1.4) scale(2.81 2.81)" fill="none">
-                    <path d="M 45 90 C 20.187 90 0 69.813 0 45 C 0 20.187 20.187 0 45 0 c 24.813 0 45 20.187 45 45 C 90 69.813 69.813 90 45 90 z M 45 4 C 22.393 4 4 22.393 4 45 s 18.393 41 41 41 s 41 -18.393 41 -41 S 67.607 4 45 4 z" fill="gray"/>
-                    <circle cx="30.344" cy="33.274" r="5.864" fill="gray"/>
-                    <circle cx="59.664" cy="33.274" r="5.864" fill="gray"/>
-                    <path d="M 72.181 65.49 c -0.445 0 -0.893 -0.147 -1.265 -0.451 c -7.296 -5.961 -16.5 -9.244 -25.916 -9.244 c -9.417 0 -18.62 3.283 -25.916 9.244 c -0.854 0.7 -2.115 0.572 -2.814 -0.283 c -0.699 -0.855 -0.572 -2.115 0.283 -2.814 C 24.561 55.398 34.664 51.795 45 51.795 c 10.336 0 20.438 3.604 28.447 10.146 c 0.855 0.699 0.982 1.959 0.283 2.814 C 73.335 65.239 72.76 65.49 72.181 65.49 z" fill="gray"/>
-                </g>
-            </svg>
-            <h2 class="text-2xl font-bold tracking-wide mt-4">{t!("home:error_title")}</h2>
-            <p class="mt-2 text-gray-600">{t!("home:error_description")}</p>
-            <div class="flex gap-3 mt-4">
+        <section
+            aria-labelledby="terminal-error-title"
+            class="mx-auto flex w-full max-w-xl flex-col gap-5 rounded-lg border border-terminal-border bg-terminal-surface p-8 text-left text-terminal-text max-sm:p-5"
+        >
+            <div class="flex min-w-0 items-center justify-between gap-4 border-b border-terminal-border pb-3">
+                <p class="m-0 min-w-0 truncate font-jetbrains text-xs leading-5 text-terminal-green">
+                    <span class="text-terminal-amber">"santiago@dev"</span> ":" <span class="text-terminal-cyan">"~"</span> "$ " {command}
+                </p>
+                <span class="shrink-0 rounded-full border border-terminal-border bg-terminal-elevated px-2.5 py-0.5 font-jetbrains text-xs font-medium tabular-nums text-terminal-amber">
+                    {format!("HTTP {status}")}
+                </span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <span class="text-6xl font-bold leading-none tracking-tight tabular-nums text-terminal-amber">
+                    {code}
+                </span>
+                <h1 id="terminal-error-title" class="m-0 mt-1 font-instrument text-2xl font-bold tracking-tight text-terminal-text">
+                    {title}
+                </h1>
+                <p class="m-0 font-instrument text-sm leading-relaxed text-terminal-muted">
+                    {description}
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
                 <A
-                    href="/"
-                    attr:class="px-5 py-2 bg-gray-300 text-gray-800 font-medium rounded-full shadow-md hover:bg-gray-400 transition duration-200"
+                    href=home_url
+                    attr:class="inline-flex items-center gap-1.5 rounded bg-terminal-green px-4 py-2 font-jetbrains text-xs font-medium text-terminal-bg no-underline transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal-cyan"
                 >
-                    {t!("home:home_link")}
+                    "cd ./home"
+                </A>
+                <A
+                    href=articles_url
+                    attr:class="inline-flex items-center gap-1.5 rounded border border-terminal-border bg-terminal-elevated px-4 py-2 font-jetbrains text-xs font-medium text-terminal-text no-underline transition-colors hover:border-terminal-green hover:text-terminal-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal-cyan"
+                >
+                    {articles_command}
                 </A>
             </div>
-        </div>
+        </section>
+    }
+}
+
+#[component]
+pub fn UnexpectedError() -> impl IntoView {
+    let locale = use_context::<Locale>().expect("locale must be provided by SiteLayout");
+    view! {
+        <TerminalErrorContent
+            status="500"
+            code="500"
+            command="./request".to_string()
+            title=t!("home:error_title").to_string()
+            description=t!("home:error_description").to_string()
+            home_url=if locale == Locale::Spanish { "/es".to_string() } else { "/".to_string() }
+            articles_url=t!("articles:articles_link").to_string()
+            articles_command=format!("ls ./{}", t!("routes:articles_segment"))
+        />
     }
 }
 
 #[component]
 pub fn NotFoundError() -> impl IntoView {
+    let locale = use_context::<Locale>().expect("locale must be provided by SiteLayout");
+    let pathname = use_location().pathname.get_untracked();
+    let pathname = pathname.strip_prefix("/es").unwrap_or(&pathname);
     view! {
-        <div class="flex flex-col items-center justify-center p-6 text-center text-gray-800 rounded-lg max-w-md mx-auto">
-            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 256 256" xml:space="preserve">
-                <g transform="translate(1.4 1.4) scale(2.81 2.81)" fill="none">
-                    <path d="M 45 90 C 20.187 90 0 69.813 0 45 C 0 20.187 20.187 0 45 0 c 24.813 0 45 20.187 45 45 C 90 69.813 69.813 90 45 90 z M 45 4 C 22.393 4 4 22.393 4 45 s 18.393 41 41 41 s 41 -18.393 41 -41 S 67.607 4 45 4 z" fill="gray"/>
-                    <circle cx="30.344" cy="33.274" r="5.864" fill="gray"/>
-                    <circle cx="59.664" cy="33.274" r="5.864" fill="gray"/>
-                    <path d="M 72.181 65.49 c -0.445 0 -0.893 -0.147 -1.265 -0.451 c -7.296 -5.961 -16.5 -9.244 -25.916 -9.244 c -9.417 0 -18.62 3.283 -25.916 9.244 c -0.854 0.7 -2.115 0.572 -2.814 -0.283 c -0.699 -0.855 -0.572 -2.115 0.283 -2.814 C 24.561 55.398 34.664 51.795 45 51.795 c 10.336 0 20.438 3.604 28.447 10.146 c 0.855 0.699 0.982 1.959 0.283 2.814 C 73.335 65.239 72.76 65.49 72.181 65.49 z" fill="gray"/>
-                </g>
-            </svg>
-            <h2 class="text-2xl font-bold tracking-wide mt-4">{t!("home:not_found_title")}</h2>
-            <p class="mt-2 text-gray-600">{t!("home:not_found_description")}</p>
-            <div class="flex gap-3 mt-4">
-                <A
-                    href="/"
-                    attr:class="mt-4 px-5 py-2 bg-gray-800 text-white font-medium rounded-full shadow-md hover:bg-gray-700 transition duration-200"
-                >
-                    {t!("home:home_link")}
-                </A>
-            </div>
-        </div>
+        <TerminalErrorContent
+            status="404"
+            code="404"
+            command=format!("cd .{pathname}")
+            title=t!("home:not_found_title").to_string()
+            description=t!("home:not_found_description").to_string()
+            home_url=if locale == Locale::Spanish { "/es".to_string() } else { "/".to_string() }
+            articles_url=t!("articles:articles_link").to_string()
+            articles_command=format!("ls ./{}", t!("routes:articles_segment"))
+        />
     }
 }
