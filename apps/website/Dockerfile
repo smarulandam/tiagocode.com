@@ -15,7 +15,7 @@ WORKDIR /app
 
 COPY --from=planner /app/recipe.json ./recipe.json
 
-ENV LEPTOS_TAILWIND_VERSION="v4.1.18"
+ENV LEPTOS_TAILWIND_VERSION="v4.3.5"
 
 RUN --mount=type=cache,target=/root/.cache/cargo-leptos \
     --mount=type=cache,target=/usr/local/cargo/registry \
@@ -50,7 +50,7 @@ COPY --from=builder /app/Cargo.toml /app/
 ENV RUST_LOG="info"
 ENV LEPTOS_SITE_ADDR="0.0.0.0:3000"
 ENV LEPTOS_SITE_ROOT=./site
-ENV LEPTOS_TAILWIND_VERSION="v4.1.18"
+ENV LEPTOS_TAILWIND_VERSION="v4.3.5"
 ENV LEPTOS_ENV="prod"
 ENV LEPTOS_HASH_FILES=true
 ENV LEPTOS_HASH_FILE_NAME=hash.txt
