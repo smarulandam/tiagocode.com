@@ -7,11 +7,7 @@ use crate::application::domain::layout::MenuTree;
 use crate::t;
 
 #[component]
-pub fn TerminalNavbar(
-    main_menu: MenuTree,
-    is_routing: RwSignal<bool>,
-    page_path: String,
-) -> impl IntoView {
+pub fn TerminalNavbar(main_menu: MenuTree, is_routing: RwSignal<bool>) -> impl IntoView {
     let menu_items = main_menu.items();
     let pathname = use_location().pathname;
     let home_url = menu_items
@@ -28,7 +24,6 @@ pub fn TerminalNavbar(
                 >
                     <span class="text-terminal-green">">"</span>
                     " Santiago Marulanda "
-                    <span class="font-normal text-terminal-muted">{page_path}</span>
                 </A>
                 <span
                     class=move || {

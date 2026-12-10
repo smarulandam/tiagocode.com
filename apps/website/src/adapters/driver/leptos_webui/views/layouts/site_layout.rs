@@ -27,80 +27,78 @@ pub fn SiteLayout(locale: Locale) -> impl IntoView {
     provide_context(social_menu_context);
 
     view! {
-        <div class="flex min-h-screen flex-col">
-            <Transition fallback=move || view! {
-                <header
-                    id="header"
-                    class="site-header static top-0 start-0 z-20 w-full border-b border-terminal-border bg-terminal-surface shadow-none transition duration-[160ms] ease-out hover:shadow-none"
-                >
-                    <div class="mx-auto flex min-h-[3.75rem] w-full max-w-6xl items-center justify-between gap-4 px-6 py-3 max-md:flex-wrap max-md:justify-between max-md:gap-x-3 max-md:gap-y-[0.55rem] max-md:px-4"></div>
-                </header>
+        <div class="flex flex-col min-h-screen">
+            <Transition fallback=move || {
+                view! {
+                    <header
+                        id="header"
+                        class="static top-0 z-20 w-full border-b shadow-none transition ease-out hover:shadow-none site-header start-0 border-terminal-border bg-terminal-surface duration-[160ms]"
+                    >
+                        <div class="flex gap-4 justify-between items-center py-3 px-6 mx-auto w-full max-w-6xl min-h-[3.75rem] max-md:flex-wrap max-md:justify-between max-md:gap-x-3 max-md:gap-y-[0.55rem] max-md:px-4"></div>
+                    </header>
+                }
             }>
                 <header
                     id="header"
-                    class="site-header relative top-0 start-0 z-20 w-full border-b border-terminal-border bg-terminal-surface shadow-none transition duration-[160ms] ease-out hover:shadow-none"
+                    class="relative top-0 z-20 w-full border-b shadow-none transition ease-out hover:shadow-none site-header start-0 border-terminal-border bg-terminal-surface duration-[160ms]"
                 >
                     <div
-                        class=move || if is_routing.get() {
-                            "absolute inset-x-0 top-0 z-10 h-[2.5px]"
-                        } else {
-                            "hidden"
+                        class=move || {
+                            if is_routing.get() { "absolute inset-x-0 top-0 z-10 h-[2.5px]" } else { "hidden" }
                         }
                         aria-hidden="true"
                     >
-                        <div class="mx-auto h-full w-full max-w-6xl overflow-hidden bg-terminal-border/40">
-                            <div class="route-progress-bar h-full rounded-full bg-terminal-green"></div>
+                        <div class="overflow-hidden mx-auto w-full max-w-6xl h-full bg-terminal-border/40">
+                            <div class="h-full rounded-full route-progress-bar bg-terminal-green"></div>
                         </div>
                     </div>
                     {move || {
                         layout
-                        .get()
-                        .map(|data| {
-                            if data.is_err() {
-                                return view! {<span></span>}.into_any();
-                            }
-                            let menus = data.unwrap();
-                            main_menu_context.set(Some(menus.main_menu().clone()));
-                            social_menu_context.set(Some(menus.social_menu().clone()));
-                            view! {
-                                <TerminalNavbar
-                                    main_menu=menus.main_menu().clone()
-                                    is_routing=is_routing
-                                    page_path=if is_homepage.get() {
-                                        "~".to_string()
-                                    } else {
-                                        format!("~/{}", t!("routes:articles_segment"))
-                                    }
-                                />
-                            }.into_any()
-                        })
+                            .get()
+                            .map(|data| {
+                                if data.is_err() {
+                                    return view! { <span></span> }.into_any();
+                                }
+                                let menus = data.unwrap();
+                                main_menu_context.set(Some(menus.main_menu().clone()));
+                                social_menu_context.set(Some(menus.social_menu().clone()));
+                                view! { <TerminalNavbar main_menu=menus.main_menu().clone() is_routing=is_routing /> }
+                                    .into_any()
+                            })
                     }}
                 </header>
             </Transition>
             <main class="flex-[1_0_auto] bg-terminal-bg text-terminal-text">
-                <div class="container mx-auto max-w-6xl px-6 py-8 max-md:px-4 max-md:py-5">
+                <div class="container py-8 px-6 mx-auto max-w-6xl max-md:px-4 max-md:py-5">
                     <div class=move || if is_routing.get() { "hidden" } else { "block" }>
-                        <Outlet/>
+                        <Outlet />
                     </div>
                     <div class=move || if is_routing.get() { "block" } else { "hidden" }>
-                        <PageLoadingSkeleton/>
+                        <PageLoadingSkeleton />
                     </div>
                 </div>
             </main>
-            <Transition fallback=|| view! { <span></span> }>
+            <Transition fallback=|| {
+                view! { <span></span> }
+            }>
                 {move || {
-                    layout.get().map(|result| match result {
-                        Ok(data) => {
-                            let mut footer_items = data.main_menu().items().clone();
-                            for item in data.social_menu().items() {
-                                if !footer_items.iter().any(|existing| existing.url().to_string() == item.url().to_string()) {
-                                    footer_items.push(item.clone());
+                    layout
+                        .get()
+                        .map(|result| match result {
+                            Ok(data) => {
+                                let mut footer_items = data.main_menu().items().clone();
+                                for item in data.social_menu().items() {
+                                    if !footer_items
+                                        .iter()
+                                        .any(|existing| existing.url().to_string() == item.url().to_string())
+                                    {
+                                        footer_items.push(item.clone());
+                                    }
                                 }
+                                Either::Left(view! { <SiteFooter items=footer_items /> })
                             }
-                            Either::Left(view! { <SiteFooter items=footer_items /> })
-                        }
-                        Err(_) => Either::Right(view! { <span></span> }),
-                    })
+                            Err(_) => Either::Right(view! { <span></span> }),
+                        })
                 }}
             </Transition>
         </div>
