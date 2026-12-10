@@ -1,7 +1,6 @@
 use leptos::either::Either;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
-use leptos_router::hooks::use_location;
 
 use crate::adapters::driver::leptos_webui::controllers::layout_controller;
 use crate::adapters::driver::leptos_webui::views::components::common::{
@@ -9,16 +8,12 @@ use crate::adapters::driver::leptos_webui::views::components::common::{
 };
 use crate::application::domain::layout::MenuTree;
 use crate::i18n::Locale;
-use crate::t;
 
 #[component]
 pub fn SiteLayout(locale: Locale) -> impl IntoView {
     let layout = OnceResource::new(layout_controller(locale));
-    let location = use_location();
     let is_routing =
         use_context::<RwSignal<bool>>().expect("routing state must be provided by App");
-    let is_homepage =
-        Memo::new(move |_| matches!(location.pathname.get().as_str(), "/" | "/en" | "/es"));
     let main_menu_context = RwSignal::new(None::<MenuTree>);
     let social_menu_context = RwSignal::new(None::<MenuTree>);
 
