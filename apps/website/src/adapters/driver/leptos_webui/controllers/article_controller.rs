@@ -4,7 +4,6 @@ use leptos::prelude::*;
 use crate::application::domain::article::{Article, Category};
 use crate::application::domain::page::Page;
 use crate::i18n::Locale;
-use crate::t;
 
 #[server]
 pub async fn articles_list_controller(
@@ -25,6 +24,7 @@ pub async fn articles_list_controller(
     use crate::helpers::Cache;
     #[cfg(feature = "ssr")]
     use crate::helpers::Http;
+    use crate::t;
 
     let slug = format!("/{}", t!("routes:articles_segment", locale = locale.code()));
 

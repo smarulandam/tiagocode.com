@@ -48,12 +48,24 @@ impl Http {
     }
 
     pub async fn get_json(&self, url: &str) -> Result<Value> {
-        self.request(Method::GET, url)
+        let url = self.resolve_url(url)?;
+        let response = self
+            .request(Method::GET, url.as_str())
             .await
-            .map_err(|e| AppError::external("http", e))?
+            .map_err(|e| AppError::external("http", e))?;
+        let status = response.status();
+        let value = response
             .json::<Value>()
             .await
-            .map_err(|e| AppError::decode("http", e))
+            .map_err(|e| AppError::decode("http", e))?;
+
+        tracing::debug!(
+            event = "api_response_parsed",
+            status = status.as_u16(),
+            url = %url,
+            data = ?value
+        );
+        Ok(value)
     }
 
     fn resolve_url(&self, path: &str) -> Result<Url> {
@@ -71,18 +83,29 @@ impl Http {
     }
 
     async fn request(&self, method: Method, endpoint: &str) -> Result<Response> {
-        let mut request = self.client.request(method, self.resolve_url(endpoint)?);
+        let url = self.resolve_url(endpoint)?;
+        let mut request = self.client.request(method, url.clone());
 
         if let Some(auth) = &self.auth {
             request = auth.apply(request);
         }
 
-        let response = request
-            .send()
-            .await
-            .map_err(|e| AppError::external("http", e))?;
+        let response = request.send().await.map_err(|error| {
+            tracing::error!(
+                event = "api_request_failed",
+                url = %url,
+                error = %error
+            );
+            AppError::external("http", error)
+        })?;
+        let status = response.status();
+        tracing::info!(
+            event = "api_response_received",
+            status = status.as_u16(),
+            url = %url
+        );
 
-        if response.status().is_success() {
+        if status.is_success() {
             return Ok(response);
         }
 

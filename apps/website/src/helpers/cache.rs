@@ -36,28 +36,35 @@ impl Cache {
             .map_err(|e| AppError::external("redis", e))?;
 
         if let Some(raw) = cached {
+            tracing::info!(event = "cache_hit", cache_key = %key);
             let value =
                 serde_json::from_str::<T>(&raw).map_err(|e| AppError::decode("redis", e))?;
 
             return Ok(value);
         }
 
+        tracing::info!(event = "cache_miss", cache_key = %key);
         let value = producer().await?;
 
         let raw = serde_json::to_string(&value).map_err(|e| AppError::encode("redis", e))?;
 
         if ttl.is_zero() {
             let _: () = connection
-                .set(&key, raw)
+                .set(&key, &raw)
                 .await
                 .map_err(|e| AppError::external("redis", e))?;
         } else {
             let _: () = connection
-                .set_ex(&key, raw, ttl.as_secs())
+                .set_ex(&key, &raw, ttl.as_secs())
                 .await
                 .map_err(|e| AppError::external("redis", e))?;
         }
 
+        tracing::debug!(
+            event = "cache_stored",
+            cache_key = %key,
+            data = %raw
+        );
         Ok(value)
     }
 

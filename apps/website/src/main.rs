@@ -15,12 +15,16 @@ async fn main() -> std::io::Result<()> {
     use leptos_meta::{HashedStylesheet, MetaTags};
     use redis::Client as RedisClient;
     use std::env;
+    use tracing_subscriber::EnvFilter;
 
     use website::adapters::driver::leptos_webui::controllers::{cache_purge, sitemap};
     use website::adapters::driver::leptos_webui::views::app::*;
     use website::helpers::{Cache, Http};
 
     dotenv().ok();
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .init();
 
     let conf = get_configuration(None).unwrap();
     let addr = conf.leptos_options.site_addr;
